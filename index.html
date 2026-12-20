@@ -26,10 +26,6 @@ a{color:inherit;text-decoration:none}
 
 <style>
 main{max-width:1240px;margin:0 auto;padding:clamp(24px,4vw,48px) max(5vw,20px) clamp(48px,8vw,96px)}
-header{display:flex;justify-content:flex-end}
-.replay{font:inherit;font-size:14px;color:var(--dim);background:none;border:0;min-height:44px;padding:0 4px;cursor:pointer;animation:in 1.2s .2s cubic-bezier(.2,.7,.2,1) both}
-.replay:hover{color:var(--ink)}
-kbd{font:inherit;font-size:12px;border:1px solid var(--line);border-radius:5px;padding:1px 6px;margin-left:6px}
 
 .hero{padding-block:clamp(56px,14vh,160px) clamp(8px,2vw,16px)}
 h1{margin:0;font-weight:300;font-size:clamp(30px,4.6vw,60px);line-height:1.12;letter-spacing:-.035em;max-width:21ch;text-wrap:pretty}
@@ -47,7 +43,7 @@ h2{margin:0;font-size:14px;font-weight:400;color:var(--dim)}
 .row small{display:block;font-size:14px;color:var(--dim)}
 .row p{margin:0;color:var(--dim)}
 .contact{font-size:clamp(20px,2.2vw,28px);font-weight:300;letter-spacing:-.02em;line-height:1.35;margin:0}
-@media(max-width:700px){section.more,.row{grid-template-columns:1fr}kbd{display:none}}
+@media(max-width:700px){section.more,.row{grid-template-columns:1fr}}
 
 /* the effect: every word starts blurred and lifted, and resolves line by line */
 .w{display:inline-block;white-space:pre;transition:filter .5s,opacity .5s}
@@ -64,20 +60,16 @@ h2{margin:0;font-size:14px;font-weight:400;color:var(--dim)}
 <script>document.documentElement.classList.add('js')</script>
 
 <main>
-  <header>
-    <button class="replay" id="replay" type="button">Replay <kbd>R</kbd></button>
-  </header>
 
   <section class="hero group" data-group>
-    <h1 class="split"><b>Rob Philo</b> <span class="soft">—</span> I build practical AI tools that take the busywork off <span class="soft">mission-driven teams.</span></h1>
+    <h1 class="split"><b>Rob Philo</b> <span class="soft">—</span> I build reliable AI tools that handle the busywork so people can focus <span class="soft">on the work that matters.</span></h1>
   </section>
 
   <section class="more group" data-group>
     <h2 class="split">Projects</h2>
     <div class="rows">
       <div class="row split"><div><b><a href="https://smyrnalocal.com">Smyrna Local</a></b><small>Founder · 2024–now</small></div><p>An AI-powered newsroom covering city votes, construction and community news, grounded in real source documents.</p></div>
-      <div class="row split"><div><b>Story Desk</b><small>Newsroom workflow</small></div><p>Takes a story from tip to research, drafting, a required fact-check, images and social prep, with Claude, Gemini and Muse each doing one job.</p></div>
-      <div class="row split"><div><b>WinShape Inventory</b><small>Internal AI tool</small></div><p>Helps WinShape Foundation's operations team keep track of supplies, with review steps that catch mistakes before they reach staff.</p></div>
+      <div class="row split"><div><b>WinShape Inventory Tracker</b><small>Internal AI tool</small></div><p>Tracks supplies for WinShape Foundation's operations team and forecasts when each item will need to be reordered, before it runs out.</p></div>
       <div class="row split"><div><b>Relay</b><small>AI agent</small></div><p>Routes requests across WinShape Foundation to the right team or department.</p></div>
       <div class="row split"><div><b>civic-scraper</b><small>Open source</small></div><p>Contributing PrimeGov support to a tool that helps local newsrooms pull city meeting documents.</p></div>
       <div class="row split"><div><b><a href="https://breakoutbooker.com">breakoutbooker.com</a></b><small>Side project</small></div><p>Event booking where guests sign up for several breakout sessions at once.</p></div>
@@ -150,10 +142,6 @@ h2{margin:0;font-size:14px;font-weight:400;color:var(--dim)}
   (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve())
     .then(() => requestAnimationFrame(play));
 
-  document.getElementById('replay').addEventListener('click', () => { scrollTo({ top: 0 }); play(); });
-  addEventListener('keydown', e => {
-    if ((e.key === 'r' || e.key === 'R') && !e.metaKey && !e.ctrlKey && !/input|textarea/i.test(e.target.tagName)) { scrollTo({ top: 0 }); play(); }
-  });
 
   // 4. Hovering a link pulls it sharp and softens the rest of its section.
   for (const a of document.querySelectorAll('main a')) {
