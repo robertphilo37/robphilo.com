@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rob Philo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE: quiet, personal, confident — plain words about useful work
+   IDEA: a sentence coming into focus, like a lens pulling sharp
+   PICTURE: the text itself, resolving line by line as you reach it
+   COLOUR and TYPE: near-black and warm white; Geist
+   LAYOUT: one column — statement, short story, selected work, contact */
+:root{color-scheme:light dark;--bg:light-dark(#f4f3ef,#050505);--ink:light-dark(#111,#f2f0ea);--dim:light-dark(#6f6d67,#85837d);--line:light-dark(#0000001f,#ffffff24)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Geist",system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+:focus-visible{outline:2px solid var(--ink);outline-offset:4px;border-radius:4px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+main{max-width:1240px;margin:0 auto;padding:clamp(24px,4vw,48px) max(5vw,20px) clamp(48px,8vw,96px)}
+header{display:flex;justify-content:flex-end}
+.replay{font:inherit;font-size:14px;color:var(--dim);background:none;border:0;min-height:44px;padding:0 4px;cursor:pointer;animation:in 1.2s .2s cubic-bezier(.2,.7,.2,1) both}
+.replay:hover{color:var(--ink)}
+kbd{font:inherit;font-size:12px;border:1px solid var(--line);border-radius:5px;padding:1px 6px;margin-left:6px}
+
+.hero{padding-block:clamp(56px,14vh,160px) clamp(8px,2vw,16px)}
+h1{margin:0;font-weight:300;font-size:clamp(30px,4.6vw,60px);line-height:1.12;letter-spacing:-.035em;max-width:21ch;text-wrap:pretty}
+h1 b{font-weight:500}
+.soft{color:var(--dim)}
+.sub{margin:clamp(28px,4vw,44px) 0 0;max-width:36em;font-size:clamp(17px,1.5vw,20px);line-height:1.5;color:var(--dim);font-weight:300}
+.sub a,.row a,.contact a{color:var(--ink);border-bottom:1px solid var(--line);transition:border-color .3s}
+.sub a:hover,.row a:hover,.contact a:hover{border-color:currentColor}
+
+section.more{border-top:1px solid var(--line);padding-top:clamp(28px,4vw,40px);margin-top:clamp(28px,4vw,48px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,3fr);gap:24px}
+h2{margin:0;font-size:14px;font-weight:400;color:var(--dim)}
+.rows{display:grid;gap:clamp(18px,2.4vw,26px)}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:6px 24px;font-size:clamp(16px,1.3vw,18px);font-weight:300;line-height:1.45}
+.row b{font-weight:400;display:block}
+.row small{display:block;font-size:14px;color:var(--dim)}
+.row p{margin:0;color:var(--dim)}
+.contact{font-size:clamp(20px,2.2vw,28px);font-weight:300;letter-spacing:-.02em;line-height:1.35;margin:0}
+@media(max-width:700px){section.more,.row{grid-template-columns:1fr}kbd{display:none}}
+
+/* the effect: every word starts blurred and lifted, and resolves line by line */
+.w{display:inline-block;white-space:pre;transition:filter .5s,opacity .5s}
+.split.go .w{animation:focus 1.1s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--d,0) * 1ms)}
+.js .split:not(.go) .w{opacity:0}
+@keyframes focus{from{opacity:0;filter:blur(12px);transform:translateY(.35em)}}
+@keyframes in{from{opacity:0;filter:blur(10px)}}
+@media (prefers-reduced-motion:reduce){.js .split:not(.go) .w{opacity:1}}
+/* hover a link and the rest of its section drifts out of focus */
+.peek .w{filter:blur(3px);opacity:.3}
+.peek a.on .w{filter:none;opacity:1}
+</style>
+
+<script>document.documentElement.classList.add('js')</script>
+
+<main>
+  <header>
+    <button class="replay" id="replay" type="button">Replay <kbd>R</kbd></button>
+  </header>
+
+  <section class="hero group" data-group>
+    <h1 class="split"><b>Rob Philo</b> <span class="soft">—</span> I build practical AI tools that take the busywork off <span class="soft">mission-driven teams.</span></h1>
+  </section>
+
+  <section class="more group" data-group>
+    <h2 class="split">Projects</h2>
+    <div class="rows">
+      <div class="row split"><div><b><a href="https://smyrnalocal.com">Smyrna Local</a></b><small>Founder · 2024–now</small></div><p>An AI-powered newsroom covering city votes, construction and community news, grounded in real source documents.</p></div>
+      <div class="row split"><div><b>Story Desk</b><small>Newsroom workflow</small></div><p>Takes a story from tip to research, drafting, a required fact-check, images and social prep, with Claude, Gemini and Muse each doing one job.</p></div>
+      <div class="row split"><div><b>WinShape Inventory</b><small>Internal AI tool</small></div><p>Helps WinShape Foundation's operations team keep track of supplies, with review steps that catch mistakes before they reach staff.</p></div>
+      <div class="row split"><div><b>Relay</b><small>AI agent</small></div><p>Routes requests across WinShape Foundation to the right team or department.</p></div>
+      <div class="row split"><div><b>civic-scraper</b><small>Open source</small></div><p>Contributing PrimeGov support to a tool that helps local newsrooms pull city meeting documents.</p></div>
+      <div class="row split"><div><b><a href="https://breakoutbooker.com">breakoutbooker.com</a></b><small>Side project</small></div><p>Event booking where guests sign up for several breakout sessions at once.</p></div>
+    </div>
+  </section>
+
+  <section class="more group" data-group>
+    <h2 class="split">Say hello</h2>
+    <p class="contact split"><a href="mailto:rob@robphilo.com">rob@robphilo.com</a> <span class="soft">·</span> <a href="https://github.com/robertphilo37">GitHub</a> <span class="soft">·</span> <a href="https://smyrnalocal.com">smyrnalocal.com</a></p>
+  </section>
+</main>
+
+<script>
+{
+  const groups = [...document.querySelectorAll('[data-group]')];
+
+  // 1. Wrap every word (and the space after it) in a span, keeping links and inline styling intact.
+  const wrapWords = el => {
+    const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    const nodes = [];
+    while (walker.nextNode()) nodes.push(walker.currentNode);
+    for (const node of nodes) {
+      if (!node.textContent.trim() && node.parentElement.closest('.row') && !node.parentElement.closest('p,b,small')) continue;
+      const parts = node.textContent.match(/\S+\s*|\s+/g) || [];
+      const frag = document.createDocumentFragment();
+      for (const p of parts) {
+        const s = document.createElement('span');
+        s.className = 'w';
+        s.textContent = p;
+        frag.appendChild(s);
+      }
+      node.replaceWith(frag);
+    }
+  };
+  document.querySelectorAll('.split').forEach(wrapWords);
+
+  // 2. Within a group, find visual lines by each word's top offset and stagger line by line.
+  const LINE = 95, WORD = 12, GAP = 180;
+  const measure = g => {
+    let t = g.classList.contains('hero') ? 150 : 0;
+    for (const el of g.querySelectorAll('.split')) {
+      let top = null, line = -1, col = 0;
+      for (const w of el.querySelectorAll('.w')) {
+        const y = Math.round(w.getBoundingClientRect().top);
+        if (top === null || Math.abs(y - top) > 4) { top = y; line++; col = 0; }
+        w.style.setProperty('--d', t + line * LINE + col * WORD);
+        col++;
+      }
+      t += (line + 1) * LINE + GAP;
+    }
+  };
+
+  const reveal = g => {
+    measure(g);
+    g.querySelectorAll('.split').forEach(s => s.classList.add('go'));
+  };
+
+  // 3. Each group comes into focus when it scrolls into view.
+  const io = new IntersectionObserver(entries => {
+    for (const e of entries) if (e.isIntersecting) { io.unobserve(e.target); reveal(e.target); }
+  }, { threshold: 0.15 });
+
+  const play = () => {
+    io.disconnect();
+    document.querySelectorAll('.split.go').forEach(s => s.classList.remove('go'));
+    void document.body.offsetWidth;   // restart the animations
+    groups.forEach(g => io.observe(g));
+  };
+
+  (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve())
+    .then(() => requestAnimationFrame(play));
+
+  document.getElementById('replay').addEventListener('click', () => { scrollTo({ top: 0 }); play(); });
+  addEventListener('keydown', e => {
+    if ((e.key === 'r' || e.key === 'R') && !e.metaKey && !e.ctrlKey && !/input|textarea/i.test(e.target.tagName)) { scrollTo({ top: 0 }); play(); }
+  });
+
+  // 4. Hovering a link pulls it sharp and softens the rest of its section.
+  for (const a of document.querySelectorAll('main a')) {
+    const g = a.closest('[data-group]');
+    const on = () => { a.classList.add('on'); g.classList.add('peek'); };
+    const off = () => { a.classList.remove('on'); g.classList.remove('peek'); };
+    a.addEventListener('mouseenter', on); a.addEventListener('mouseleave', off);
+    a.addEventListener('focus', on); a.addEventListener('blur', off);
+  }
+}
+</script>
+</body>
+</html>
