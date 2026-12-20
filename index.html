@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Rob Philo</title>
-<link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="theme-color" content="#050505">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -62,6 +62,13 @@ h2{margin:0;font-family:"Krub",system-ui,sans-serif;font-size:13px;font-weight:7
 /* hover a link and the rest of its section drifts out of focus */
 .peek .w{filter:blur(3px);opacity:.3}
 .peek a.on .w{filter:none;opacity:1}
+/* mobile: logo and headline stay pinned; the project list scrolls beneath them */
+@media(max-width:700px){
+.top{position:sticky;top:0;z-index:4;background:var(--bg);margin-inline:calc(-1*max(5vw,20px));padding:clamp(24px,4vw,48px) max(5vw,20px) 0;margin-top:calc(-1*clamp(24px,4vw,48px))}
+.top::after{content:"";position:absolute;left:0;right:0;top:100%;height:28px;background:linear-gradient(var(--bg),transparent);pointer-events:none}
+.top .hero{padding-block:clamp(28px,5vh,48px) 4px}
+.top+section.more{margin-top:12px}
+}
 /* mobile: the bottom of the screen stays out of focus until you scroll it up */
 .edge{display:none}
 @media(max-width:700px){
@@ -78,6 +85,7 @@ h2{margin:0;font-family:"Krub",system-ui,sans-serif;font-size:13px;font-weight:7
 <script>document.documentElement.classList.add('js')</script>
 
 <main>
+  <div class="top">
   <header>
     <a class="logo" href="/" aria-label="Rob Philo, home"><svg viewBox="0 0 87 80" fill="none" aria-hidden="true"><path d="M19 22H43.5L24.5 80H0L19 22Z" fill="currentColor"/><path d="M62.5 0H87L68 58H43.5L62.5 0Z" fill="currentColor"/></svg></a>
   </header>
@@ -85,6 +93,7 @@ h2{margin:0;font-family:"Krub",system-ui,sans-serif;font-size:13px;font-weight:7
   <section class="hero group" data-group>
     <h1 class="split"><b>Rob Philo</b> <span class="soft">—</span> I build AI tools that handle the busywork so people can focus <span class="soft">on work that matters.</span></h1>
   </section>
+  </div>
 
   <section class="more group" data-group>
     <h2 class="split">Projects</h2>
