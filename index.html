@@ -58,6 +58,17 @@ h2{margin:0;font-family:"Krub",system-ui,sans-serif;font-size:13px;font-weight:7
 /* hover a link and the rest of its section drifts out of focus */
 .peek .w{filter:blur(3px);opacity:.3}
 .peek a.on .w{filter:none;opacity:1}
+/* mobile: the bottom of the screen stays out of focus until you scroll it up */
+.edge{display:none}
+@media(max-width:700px){
+.edge{display:block;position:fixed;left:0;right:0;bottom:0;height:26vh;pointer-events:none;z-index:5;transition:opacity .5s}
+.edge i{position:absolute;inset:0}
+.edge i:nth-child(1){-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);-webkit-mask:linear-gradient(transparent,#000 45%);mask:linear-gradient(transparent,#000 45%)}
+.edge i:nth-child(2){-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);-webkit-mask:linear-gradient(transparent 30%,#000 75%);mask:linear-gradient(transparent 30%,#000 75%)}
+.edge i:nth-child(3){-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);-webkit-mask:linear-gradient(transparent 55%,#000);mask:linear-gradient(transparent 55%,#000)}
+.edge::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 35%,var(--bg))}
+.edge.off{opacity:0}
+}
 </style>
 
 <script>document.documentElement.classList.add('js')</script>
@@ -87,6 +98,8 @@ h2{margin:0;font-family:"Krub",system-ui,sans-serif;font-size:13px;font-weight:7
     <p class="contact split"><a href="mailto:rob@robphilo.com">rob@robphilo.com</a> <span class="soft">·</span> <a href="https://github.com/robertphilo37">GitHub</a> <span class="soft">·</span> <a href="https://smyrnalocal.com">smyrnalocal.com</a></p>
   </section>
 </main>
+
+<div class="edge" aria-hidden="true"><i></i><i></i><i></i></div>
 
 <script>
 {
@@ -157,6 +170,12 @@ h2{margin:0;font-family:"Krub",system-ui,sans-serif;font-size:13px;font-weight:7
     a.addEventListener('mouseenter', on); a.addEventListener('mouseleave', off);
     a.addEventListener('focus', on); a.addEventListener('blur', off);
   }
+  // 5. Fade the mobile edge blur away once you reach the bottom, so the last lines read clearly.
+  const edge = document.querySelector('.edge');
+  const atEnd = () => edge.classList.toggle('off', innerHeight + scrollY >= document.documentElement.scrollHeight - 24);
+  addEventListener('scroll', atEnd, { passive: true });
+  addEventListener('resize', atEnd);
+  atEnd();
 }
 </script>
 </body>
