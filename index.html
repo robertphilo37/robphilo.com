@@ -27,6 +27,9 @@ a{color:inherit;text-decoration:none}
 <style>
 main{max-width:1240px;margin:0 auto;padding:clamp(24px,4vw,48px) max(5vw,20px) clamp(48px,8vw,96px)}
 
+header{display:flex;align-items:center;min-height:44px}
+.logo{display:inline-flex;color:var(--ink);animation:in 1.2s .1s cubic-bezier(.2,.7,.2,1) both}
+.logo svg{height:30px;width:auto;display:block}
 .hero{padding-block:clamp(56px,14vh,160px) clamp(8px,2vw,16px)}
 h1{margin:0;font-family:"Lora",Georgia,serif;font-weight:400;font-size:clamp(30px,4.6vw,60px);line-height:1.15;letter-spacing:-.015em;max-width:21ch;text-wrap:pretty}
 h1 b{font-weight:600}
@@ -60,6 +63,9 @@ h2{margin:0;font-family:"Lora",Georgia,serif;font-size:15px;font-weight:400;colo
 <script>document.documentElement.classList.add('js')</script>
 
 <main>
+  <header>
+    <a class="logo" href="/" aria-label="Rob Philo, home"><svg viewBox="0 0 87 80" fill="none" aria-hidden="true"><path d="M19 22H43.5L24.5 80H0L19 22Z" fill="currentColor"/><path d="M62.5 0H87L68 58H43.5L62.5 0Z" fill="currentColor"/></svg></a>
+  </header>
 
   <section class="hero group" data-group>
     <h1 class="split"><b>Rob Philo</b> <span class="soft">—</span> I build AI tools that handle the busywork so people can focus <span class="soft">on work that matters.</span></h1>
