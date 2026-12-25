@@ -40,7 +40,7 @@ details{color:var(--soft)}details button{margin-top:10px}summary{padding:8px 0;c
 .names{display:flex;flex-wrap:wrap;gap:1.5vh;margin-top:4vh}
 .names span{background:#5b2453;border-radius:2vh;padding:1vh 2.4vh;font-weight:600}
 .table{position:relative;display:grid;place-items:center;text-align:center}
-.pile{position:relative;height:50vh;aspect-ratio:5/7}
+.pile{position:relative;height:50vh;aspect-ratio:5/7;margin:auto}
 .pile .card{position:absolute;inset:0;font-size:22vh}
 .msg{font-size:5vh;font-weight:600;margin-top:2vh}
 .big{font-size:10vh;font-weight:700;line-height:1.05}
@@ -90,11 +90,29 @@ button.alt,.names span{background:var(--mid)}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.vote{background:var(--deep);border-radius:18px;padding:14px}.vote p{margin-bottom:10px}
 .two button.on{outline:4px solid var(--star)}
 @media(orientation:portrait){.menu div,.board,.finds{font-size:17px}.menu b{font-size:20px}.menu svg{width:44px;height:44px}.menu div{grid-template-columns:44px 1fr}}
+.pile.small{height:42vh}.pile.small .card{font-size:19vh}
+.tv.full{padding:0;display:block;position:relative}.tv.full .top{position:absolute;z-index:3;inset:3vh 4vw auto;text-shadow:0 .2vh .8vh #0a1b45}.tv.full .table{position:static;display:block}
+.dive{position:absolute;inset:0;overflow:hidden;background:#04091f}
+.sea{--k:2.600vh;position:absolute;left:0;right:0;top:0;height:400vh;will-change:transform;background:linear-gradient(#ffcf9a 0,#ff9d7a 27vh,#4cc7d9 27.200vh,#1f8fc4 80vh,#1653a0 140vh,#122a6b 200vh,#0a1440 270vh,#04091f 330vh)}
+.waves{position:absolute;left:0;right:0;top:24.600vh;height:4vh;background:radial-gradient(circle at 50% 0,transparent 66%,#4cc7d9 68%) 0 0/6vh 4vh repeat-x}
+.zone,.fish,.sub{position:absolute;top:calc(28vh + var(--d,0)*var(--k))}
+.zone{left:0;right:0;border-top:.35vh dashed #ffffff55;padding:1vh 4vw;display:flex;gap:1.500vw;font-size:2.900vh;color:#ffffffb8}
+.fish{opacity:.75}
+.sub{margin-left:calc(var(--w,0)*-1);transform:translateX(-50%);will-change:top;display:grid;justify-items:center;z-index:2}
+.sub{top:28vh}.sub p{background:#fff3e4;color:#14306e;border-radius:2vh;padding:.7vh 1.800vh;font-weight:700;font-size:3.400vh;line-height:1.100;max-width:100%;overflow-wrap:anywhere;position:absolute;bottom:calc(100% + 1vh)}
+.sub svg{width:15vh;max-width:90%;height:auto}.sub small{font-size:2.600vh;font-weight:600;text-shadow:0 .2vh .6vh #04091f}
+.sub strong{position:absolute;top:100%;margin-top:.8vh;width:max-content;max-width:100%;background:#0a1b45e0;border-radius:2vh;padding:.8vh 1.800vh;font-size:2.700vh;line-height:1.150;opacity:0;transform:scale(.4)}
+.sub strong b{display:block;font-size:6vh;line-height:1}
+.sub.stop strong{opacity:1;transform:none;transition:transform .35s cubic-bezier(.2,1.8,.4,1),opacity .15s}.sub.stop.rare strong{background:var(--star);color:#14306e}
+.gauge{position:absolute;right:4vw;bottom:4vh;z-index:3;font-size:4vh;font-weight:600;font-variant-numeric:tabular-nums;text-shadow:0 .2vh .8vh #04091f}.gauge b{font-size:9vh}
+.lead{font-size:20px}
+.seat{white-space:nowrap}.seats.many{gap:.8vw}.many .seat{min-width:0;flex:1 1 0;padding-inline:.8vh;font-size:2.500vh;overflow:hidden;text-overflow:ellipsis}.many .seat b{display:block}
+.finds.many{grid-template-columns:repeat(2,minmax(0,1fr));width:88vw!important}.many b{font-size:3.400vh}
 </style></head><body><div id="app"><div class="ph"><div class="mid"><h1>In Sync</h1><p class="soft">Loading</p></div></div></div>
 <script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
-<script src="answers.js?v=2"></script>
-<script src="games.js?v=2"></script>
+<script src="answers.js?v=3"></script>
+<script src="games.js?v=3"></script>
 <script>
 {
 const app=document.getElementById('app');
@@ -113,6 +131,23 @@ let last='';
 const times=()=>{const f=(sel,fn)=>document.querySelectorAll(sel).forEach(e=>{const t=String(fn(e));if(e.textContent!==t)e.textContent=t});
   f('[data-until]',e=>Math.max(0,Math.ceil((e.dataset.until-Date.now())/1000)));f('[data-since]',e=>clock(Math.max(0,(Date.now()-e.dataset.since)/1000)))};
 setInterval(times,100);
+// Moves the Rare Find dive from the clock alone, so a redraw or a slow frame never throws it off.
+const rang=new Set();
+function dive(){
+  const el=app.querySelector('[data-dive]');if(el){
+    const vh=innerHeight/100,t=Date.now()-el.dataset.dive-DIVE_WAIT,d=Math.max(0,t/DIVE_MS*100);let deep=0;
+    el.querySelectorAll('.sub').forEach((s,i)=>{
+      const got=+s.dataset.got,y=Math.min(d,got),bob=y>=got&&t>0?Math.sin(Date.now()/500+i)*.35:Math.sin(Date.now()/300+i)*.25;deep=Math.max(deep,y);
+      s.style.transform=`translate(-50%,${((y+bob)*2.6-(y?0:6))*vh}px)`;
+      if(t>0&&d>=got&&!s.classList.contains('stop')){s.classList.add('stop');if(got>=75)s.classList.add('rare');
+        const k=el.dataset.n+'-'+i;if(!rang.has(k)){rang.add(k);sound(got>=75?'win':got?'play':'bad')}}
+    });
+    el.firstElementChild.style.transform=`translateY(${-Math.max(0,deep*2.6-22)*vh}px)`;
+    el.querySelector('[data-depth]').textContent=Math.round(deep*10).toLocaleString('en-US');
+  }
+  requestAnimationFrame(dive);
+}
+
 const paint=(h,g='')=>{document.body.dataset.g=g;if(h===last)return false;last=h;app.innerHTML=h;times();return true};
 const awake=async()=>{try{await navigator.wakeLock.request('screen')}catch{}};
 addEventListener('visibilitychange',()=>{if(!document.hidden)awake()});
@@ -175,7 +210,7 @@ async function tv(){
   let beep=0;
   setInterval(()=>{const G=GAMES[g.game],s=G&&g.phase!=='lobby'&&G.tick(g);if(s){sound(s);push()}
     if(g.game==='rare'&&g.phase==='ask'){const left=Math.ceil((g.until-Date.now())/1000);if(left<=5&&left>0&&left!==beep)sound('tick');beep=left}},200);
-  setInterval(push,3000);push();
+  setInterval(push,3000);push();dive();
 }
 function draw(g,room,url,qr){
   if(g.phase==='lobby')return paint(`<div class="lobby"><div><h1>Game night</h1><div class="menu">${Object.entries(GAMES).map(([k,G])=>`<div>${ICON[k]}<b>${G.name}</b><span class="soft">${G.blurb}</span></div>`).join('')}</div>
@@ -183,9 +218,9 @@ function draw(g,room,url,qr){
     <p style="margin-top:2vh">${count(g)>1?esc(byId(g,captain(g)).name)+' picks the game':'Scan to join. You need at least two players.'}</p></div>
     <div><div class="qr">${qr}</div><p class="code">${room}</p></div></div>`);
   const G=GAMES[g.game];
-  paint(`<div class="tv ${G.bad&&G.bad(g)?'bad':''}"><div class="top"><span>${G.name}</span><span>${G.side(g)}</span></div>
+  paint(`<div class="tv ${G.bad&&G.bad(g)?'bad':''} ${G.noSeats&&G.noSeats(g)?'full':''}"><div class="top"><span>${G.name}</span><span>${G.side(g)}</span></div>
     <div class="table"><div>${G.tv(g)}</div></div>
-    <div class="seats">${g.phase==='over'&&g.game!=='sync'?'':inn(g).map(p=>`<div class="seat ${p.yes?'ok':''} ${isHere(p)?'':'away'}"${g.game==='dial'&&g.phase==='show'?` style="box-shadow:inset 0 -.8vh ${color(g,p)}"`:''}>${esc(p.name)} ${G.seat(g,p)}</div>`).join('')}</div></div>`,g.game);
+    <div class="seats ${inn(g).length>5?'many':''}">${g.phase==='over'&&g.game!=='sync'||G.noSeats&&G.noSeats(g)?'':inn(g).map(p=>`<div class="seat ${p.yes?'ok':''} ${isHere(p)?'':'away'}"${g.game==='dial'&&g.phase==='show'?` style="box-shadow:inset 0 -.8vh ${color(g,p)}"`:''}>${esc(p.name)} ${G.seat(g,p)}</div>`).join('')}</div></div>`,g.game);
 }
 
 // ---------- phone ----------
@@ -211,7 +246,7 @@ async function phone(room,name){
   addEventListener('visibilitychange',()=>{if(!document.hidden){heard=Date.now();c.connected?hi():c.reconnect()}});
   app.onclick=e=>{const b=e.target.closest('[data-t]');if(!b||b.disabled||!c.connected)return;
     const d=b.dataset,o={t:d.t};if(d.card)o.card=+d.card;if(d.game)o.game=d.game;if(d.id2)o.id2=d.id2;if(d.ok)o.ok=d.ok==='1';
-    if(d.t==='clue'||d.t==='answer'){o.val=local.text.trim();if(!o.val)return}
+    if(d.t==='clue'||d.t==='answer'){o.val=d.val||local.text.trim();if(d.sure)o.sure=true;if(!o.val)return}
     if(d.t==='aim')o.val=Math.round(local.aim);
     clearTimeout(draftTimer);send(o);if(d.t==='play')b.disabled=true};
   app.oninput=e=>{if(e.target.id==='aim')return aimAt(+e.target.value);
@@ -236,15 +271,17 @@ function hand(v,local){
       play:()=>(v.hand.length?`<p class="soft">${v.pile?'On the table: '+v.pile:'Nothing played yet'}</p><button class="card play" data-t="play" data-card="${v.hand[0]}" aria-label="Play ${v.hand[0]}">${v.hand[0]}</button><p>Tap to play</p>${rest(v.hand.slice(1))}`:'<h2>All your cards are down</h2><p class="soft">Stay quiet while the others finish.</p>')+btn('star','Suggest a star','class="alt" '+(v.stars?'':'disabled')),
       vote:()=>`<h2>Use a star?</h2><p class="soft">Everyone drops their lowest card.</p>${rest(v.hand)}${v.yes?wait('Waiting for the others'):btn('yes','Yes, use it')}${btn('no',v.yes?'Cancel':'No, keep playing','class="alt"')}`,
       pause:()=>`<h2>${esc(v.msg)}</h2><p class="soft">Take a breath</p>${rest(v.hand)}`,
+      last:()=>`<h2>That’s the last card</h2><p class="big">${v.pile}</p>`,
       clear:()=>`<h2>Level ${v.level} cleared</h2><p>${esc(v.msg)}</p>`,
       over:()=>`<h2>${v.lives>0?'You did it':'Out of lives'}</h2><p class="soft">You reached level ${v.level} of ${v.top}</p>${again()}`},
     dial:{
-      clue:()=>v.boss?`<h2>Give a clue</h2><p class="soft">Name something that belongs right at the target. No numbers, and don’t use the words on the scale.</p><div class="full">${dialSvg({target:v.target})}${ends()}<input type="text" id="clue" aria-label="Your clue" placeholder="Your clue" maxlength="40" autocomplete="off">${btn('clue','Send clue','data-send')}${v.swapped?'':btn('swap','Give me a different scale','class="alt"')}</div>`:`<h2>${esc(v.who)} is thinking</h2><p class="soft">You’ll get a clue for a hidden spot on this scale.</p>${ends()}`,
+      clue:()=>v.boss?`<h2>Give a clue</h2><p class="soft">Name something that belongs right at the target. No numbers, and don’t use the words on the scale.</p><div class="full">${dialSvg({target:v.target})}${ends()}<input type="text" id="clue" aria-label="Your clue" placeholder="Your clue" maxlength="40" autocomplete="off">${btn('clue','Send clue','data-send')}${v.swaps?btn('swap',`Give me a different scale (${v.swaps} left)`,'class="alt"'):''}</div>`:`<h2>${esc(v.who)} is thinking</h2><p class="soft">You’ll get a clue for a hidden spot on this scale.</p>${ends()}`,
       aim:()=>v.boss?`<h2>“${esc(v.clue)}”</h2><p class="soft">Keep a straight face while they aim.</p><div class="full">${dialSvg({target:v.target})}${ends()}</div>`:v.yes?`<h2>Locked in</h2>${wait('Waiting for the others')}`:`<h2>“${esc(v.clue)}”</h2><div class="full" data-aim>${dialSvg({needles:[{v:50,c:v.c,live:true}]})}${ends()}<input type="range" id="aim" min="0" max="100" aria-label="Your guess, from ${esc(v.l)} to ${esc(v.r)}">${btn('aim','Lock it in')}</div>`,
       show:()=>`<h2>${v.boss?`Your clue earned ${v.got}`:v.got===null?'No guess this time':['Way off','','Close, 2 points','So close, 3 points','Bullseye, 4 points'][v.got]}</h2><div class="full">${dialSvg({target:v.target,needles:v.mine===null?[]:[{v:v.mine,c:v.c}]})}${ends()}${next('Next')}</div>`,over},
     rare:{
-      ask:()=>v.yes?`<h2>Answer’s in</h2><p>${esc(v.ans)}</p>${wait('Waiting for the others')}`:`<p class="big" data-until="${local.until}"></p><h2>${esc(v.q)}</h2><div class="full"><input type="text" id="answer" aria-label="Your answer" placeholder="Something rare" maxlength="40" autocomplete="off" autocorrect="off">${btn('answer','Lock it in','data-send')}</div>`,
+      ask:()=>v.yes?`<h2>Answer’s in</h2><p>${esc(v.ans)}</p>${wait('Waiting for the others')}`:v.help?`<p class="big" data-until="${local.until}"></p><h2>${v.help.length?'Did you mean…':'That’s not on my list'}</h2><div class="full">${v.help.map(a=>btn('answer',esc(a),`data-val="${esc(a)}"`)).join('')}${btn('edit',v.help.length?'Fix my spelling':'Try another answer','class="alt"')}${btn('answer',`Keep “${esc(v.ans)}” and let the others vote`,`class="alt" data-val="${esc(v.ans)}" data-sure="1"`)}</div>`:`<p class="big" data-until="${local.until}"></p><h2>${esc(v.q)}</h2><div class="full"><input type="text" id="answer" aria-label="Your answer" placeholder="Something rare" maxlength="40" autocomplete="off" autocorrect="off">${btn('answer','Lock it in','data-send')}</div>`,
       judge:()=>v.items.length?`<h2>Does it count?</h2><p class="soft">${esc(v.q)}</p><div class="full">${v.items.map(i=>`<div class="vote"><p><b>${esc(i.text)}</b> from ${esc(i.name)}</p><div class="two">${[[1,'Yes'],[0,'No']].map(([o,l])=>`<button class="alt ${i.vote===!!o?'on':''}" data-t="vote" data-id2="${esc(i.id)}" data-ok="${o}">${l}</button>`).join('')}</div></div>`).join('')}</div>`:`<h2>Not on my list</h2>${wait('The others are voting on your answer')}`,
+      dive:()=>`<h2>Watch the TV</h2><p class="lead">${v.ans?`How deep does “${esc(v.ans)}” go?`:'No answer this time'}</p>`,
       show:()=>`<p class="big">${v.got}</p><h2>${esc(v.label)}</h2><p>${esc(v.ans)}</p>${next(v.last?'See the winner':'Next question')}`,over},
     age:{
       peek:()=>v.boss?`<p class="soft">Your secret age. Keep it hidden.</p><p class="big">${v.num}</p><p>Answer only yes or no. They have to say the exact number.</p>${btn('go','Start the clock')}`:`<h2>${esc(v.who)} has a secret age</h2><p class="soft">Ask yes-or-no questions out loud.</p>`,
@@ -252,7 +289,7 @@ function hand(v,local){
       who:()=>v.boss?`<h2>Who got it?</h2><div class="full">${v.others.map(o=>btn('who',esc(o.name),`data-id2="${esc(o.id)}"`)).join('')}${btn('resume','Oops, keep the clock going','class="alt"')}</div>`:`<h2>${v.time}</h2>${wait(esc(v.who)+' is picking who got it')}`,
       show:()=>`<p class="big">${v.num}</p><h2>${v.got?'Solved in '+v.time:'Nobody got it'}</h2>${next(v.last?'See the winner':'Next round')}${v.boss&&v.got?btn('resume','Oops, keep the clock going','class="alt"'):''}`,over}};
   const bar=`<div class="bar"><strong>${esc(v.name)}</strong>${v.game==='sync'?`<span class="pips">${pips(v.lives,heart,'lives')}&nbsp;${pips(v.stars,star,'stars')}</span>`:`<span class="soft">${v.game?GAMES[v.game].name:''}</span>`}</div>`;
-  const opts=v.cap&&!['lobby','over'].includes(v.phase)?`<details><summary>Game options</summary>${v.skip&&v.phase!=='show'?btn('skip','Skip this turn','class="alt"'):''}${v.away.length?btn('drop','Remove '+esc(v.away.join(', ')),'class="alt"'):''}${btn('reset','End game','class="alt"')}</details>`:'';
+  const opts=v.cap&&!['lobby','over'].includes(v.phase)?`<details><summary>Game options</summary>${v.skip&&!['show','dive'].includes(v.phase)?btn('skip','Skip this turn','class="alt"'):''}${v.away.length?btn('drop','Remove '+esc(v.away.join(', ')),'class="alt"'):''}${btn('reset','End game','class="alt"')}</details>`:'';
   return `<div class="ph">${bar}<div class="mid">${M[v.game][v.phase]()}</div>${opts}</div>`;
 }
 
