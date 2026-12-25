@@ -192,7 +192,7 @@ const rare={
   seat:(g,p)=>`<b>${p.score}</b>`,
   tv(g){
     const q=esc(RARE[g.q].q);
-    if(g.phase==='ask')return `<p class="big">${q}</p><p class="msg">The rarer, the better. A shared answer is worth half.</p><p class="huge" data-until="${g.until}"></p>`;
+    if(g.phase==='ask')return `<p class="big">${q}</p><p class="huge" data-until="${g.until}"></p>`;
     if(g.phase==='judge')return `<p class="big">Does it count?</p><p class="msg">${q}. Vote on your phones.</p><div class="names mid">${this.pending(g).map(p=>`<span>${esc(p.ans)}</span>`).join('')}</div>`;
     if(g.phase==='over')return `<p class="big">${esc(this.note(g))}</p>${board(g,this.rows(g))}`;
     return `<p class="msg">${q}</p><div class="finds">${inn(g).slice().sort((a,b)=>b.got-a.got).map(p=>`<div class="t${p.got>=75?2:p.got>=30?1:0}"><b>${esc(p.ans||'—')}</b><span>${esc(p.name)}: ${esc(p.label)}</span><strong>${p.got}</strong></div>`).join('')}</div><p class="soft">Nobody said: ${g.missed.map(esc).join(', ')}</p>`;
@@ -200,11 +200,11 @@ const rare={
 };
 
 // ---------- Act My Age ----------
-const CAP=180,IDEAS=['Would I be retired?','Could I drive a car?','Would I be in school?','Would I need a babysitter?','Could I be president?','Would I have grandkids?','Would I be learning to walk?','Would I get the senior discount?','Could I have a job?','Would I be going to prom?','Would I remember the moon landing?','Would I need help blowing out the candles?','Could I rent a car?','Would I complain about my back?','Would I be paying for college?','Would I still get carded?','Would I believe in Santa?','Would I be on Medicare?','Would I be having a midlife crisis?','Could I ride a roller coaster?'];
+const CAP=180;
 const age={
   name:'Act My Age',min:2,blurb:'Ask yes-or-no questions to guess the secret age, fast',
   begin(g){const n=inn(g).length;g.results=[];turnsFor(g,n<3?3:n<5?2:1);nextTurn(g,g=>this.round(g))},
-  round(g){g.num=Math.floor(Math.random()*101);g.ideas=shuffle(IDEAS.slice()).slice(0,3);g.secs=0;go(g,'peek')},
+  round(g){g.num=Math.floor(Math.random()*101);g.secs=0;go(g,'peek')},
   act(g,p,m){
     const b=boss(g)===p,two=inn(g).length<3;
     if(m.t==='next'&&g.phase==='show'&&m.n===g.n){nextTurn(g,g=>this.round(g));return g.phase==='over'?'win':'tick'}
@@ -234,7 +234,7 @@ const age={
     if(g.phase==='over')return `<p class="big">${esc(this.note(g))}</p>${board(g,this.rows(g))}`;
     const b=boss(g),r=g.results[g.results.length-1];
     return {peek:`<p class="big">${esc(b.name)} has a secret age</p><p class="msg">Ask yes-or-no questions until you can name the exact number, 0 to 100. The clock starts when ${esc(b.name)} says go.</p>`,
-      run:`<p class="huge clock" data-since="${g.started}"></p><p class="msg">Try asking: ${g.ideas.map(esc).join(' ')}</p>`,
+      run:`<p class="huge clock" data-since="${g.started}"></p>`,
       who:`<p class="huge clock">${clock(g.secs)}</p><p class="msg">${esc(b.name)} is picking who got it</p>`,
       show:g.phase==='show'?`<p class="huge">${g.num}</p><p class="msg">${r.id?`${esc((byId(g,r.id)||{name:'Someone'}).name)} got it in ${clock(r.secs)}`:'Out of time. Nobody got it.'}</p>`:''}[g.phase];
   }
