@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<title>In Sync card game</title>
+<title>In Sync game night</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="description" content="A silent, cooperative number card game. One shared screen, phones as hands.">
+<meta name="description" content="Party games for one shared screen, with phones as controllers.">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--bg:#3a1035;--deep:#290a26;--ink:#fff3e4;--soft:#e0b9cf;--card:#fff3e4;--num:#3a1035;--hot:#ff7a59;--star:#ffd166}
@@ -15,7 +15,7 @@ button{border:0;border-radius:16px;padding:16px 24px;min-height:56px;background:
 button.alt{background:#5b2453;color:var(--ink)}
 button:disabled{opacity:.45}
 button:focus-visible,input:focus-visible{outline:4px solid var(--star);outline-offset:3px}
-input{width:100%;padding:14px 16px;font-size:20px;border:2px solid #7d3f73;border-radius:14px;background:var(--deep);user-select:text;-webkit-user-select:text}
+input[type=range]{accent-color:#ff7a59;width:100%;height:44px;margin:0}input:not([type=range]){width:100%;padding:14px 16px;font-size:20px;border:2px solid #7d3f73;border-radius:14px;background:var(--deep);user-select:text;-webkit-user-select:text}
 .card{background:var(--card);color:var(--num);border-radius:8%/6%;aspect-ratio:5/7;display:grid;place-items:center;font-weight:700;box-shadow:0 .06em 0 #d9b9a3}
 .pips{display:inline-flex;gap:.25em;align-items:center}.pips svg{width:1.2em;height:1.2em}
 /* phone */
@@ -55,88 +55,94 @@ details{color:var(--soft)}details button{margin-top:10px}summary{padding:8px 0;c
 .new{animation:drop .28s ease-out}
 @media(orientation:portrait){.lobby{height:auto;min-height:100vh;grid-template-columns:1fr;font-size:20px}.lobby h1{font-size:56px}.qr{width:min(80vw,340px);margin:auto}.pile{height:36vh}.seats{flex-wrap:wrap}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
+/* game hub */
+:root{--mid:#5b2453}
+body{transition:background .4s}
+body[data-g=dial]{--bg:#0f5560;--deep:#062b33;--mid:#1c7580;--soft:#b5e3e2}
+body[data-g=rare]{--bg:#14306e;--deep:#0a1b45;--mid:#2b4fa3;--soft:#bfd0fa}
+body[data-g=age]{--bg:#a13d17;--deep:#5e1f08;--mid:#c65a2b;--soft:#ffdcc4}
+body[data-g=age] .ph button:not(.alt):not(.stop){background:var(--star)}
+button.alt,.names span{background:var(--mid)}
+.lobby{gap:4vw}.lobby h1{font-size:9.500vh}
+.menu{display:grid;gap:1.700vh;margin:3vh 0}.menu div{display:grid;grid-template-columns:5.600vh 1fr;gap:0 1.800vh;align-items:center;line-height:1.200;font-size:2.900vh}
+.menu svg{width:5.600vh;height:5.600vh;grid-row:span 2}.menu b{font-size:3.500vh}
+.lobby .names{margin-top:0}.names.mid{justify-content:center}
+.lobby .qr{width:46vh}
+.tv .top .stats{display:inline-flex;margin-left:2.500vw;vertical-align:middle}
+.table>div{width:100%}.table .msg{max-width:78vw;margin-inline:auto}
+.huge{font-size:32vh;font-weight:700;line-height:1;margin:2vh 0;font-variant-numeric:tabular-nums}
+.seat b{font-size:4vh}.seat em{font-style:normal;color:var(--star);font-weight:700}.seat.ok em{color:inherit}
+.dial{display:block;width:100%;height:auto;overflow:visible}.needle{transform-origin:250px 240px;transition:transform .5s}
+.dialbox{max-width:92vh;margin:auto}.dialbox .msg{margin:0 0 1vh;font-size:4.600vh}
+.ends{display:flex;justify-content:space-between;gap:16px;line-height:1.150}.ends b{max-width:46%}.ends b:last-child{text-align:right}
+.board{display:grid;gap:1.200vh;width:min(60vw,90vh)!important;margin:3vh auto 0;font-size:3.800vh}
+.board div{display:flex;align-items:center;gap:2vh;background:var(--deep);border-radius:2vh;padding:1.100vh 2.400vh}.board i{width:2.600vh;height:2.600vh;border-radius:50%}.board span{margin-left:auto}
+.finds{display:grid;gap:1vh;margin:1.500vh auto!important;width:min(74vw,130vh)!important;text-align:left}
+.finds div{display:grid;grid-template-columns:1fr auto;align-items:center;background:var(--deep);border-radius:2vh;padding:.8vh 2.600vh;line-height:1.200}
+.finds b{font-size:4vh;overflow-wrap:anywhere}.finds span{grid-row:2;font-size:2.700vh;color:var(--soft)}.finds strong{grid-row:1/3;grid-column:2;font-size:6vh}
+.finds .t2{background:var(--star);color:#14306e}.finds .t2 span{color:inherit}.finds .t1{background:var(--mid)}
+.ph .big{font-size:88px;font-weight:700;line-height:1}.ph .dial{width:100%;touch-action:none}.ph .dial .needle{transition:none}
+.ph .full{width:100%;display:grid;gap:12px}.ph .ends{width:100%;font-size:18px}
+.ph button.stop{min-height:34vh;font-size:44px;border-radius:32px;background:#e0263c;color:#fff}
+.ph button.game{display:grid;grid-template-columns:44px 1fr;gap:0 14px;text-align:left;align-items:center;background:var(--mid);color:var(--ink);padding:12px 16px}
+.game svg{width:44px;height:44px;grid-row:span 2}.game small{font-size:15px;font-weight:500;color:var(--soft);line-height:1.250}
+.ph .board{width:100%!important;font-size:18px;gap:8px}.ph .board div{border-radius:14px;padding:10px 16px;gap:12px}.ph .board i{width:14px;height:14px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.vote{background:var(--deep);border-radius:18px;padding:14px}.vote p{margin-bottom:10px}
+.two button.on{outline:4px solid var(--star)}
+@media(orientation:portrait){.menu div,.board,.finds{font-size:17px}.menu b{font-size:20px}.menu svg{width:44px;height:44px}.menu div{grid-template-columns:44px 1fr}}
 </style></head><body><div id="app"><div class="ph"><div class="mid"><h1>In Sync</h1><p class="soft">Loading</p></div></div></div>
 <script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+<script src="answers.js?v=2"></script>
+<script src="games.js?v=2"></script>
 <script>
 {
-// ---------- helpers ----------
 const app=document.getElementById('app');
-const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch{return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
 const ABC='ABCDEFGHJKMNPQRSTUVWXYZ';
 const rand=n=>Array.from(crypto.getRandomValues(new Uint32Array(n)),x=>ABC[x%ABC.length]).join('');
 // First letter of a room code says which public relay the room uses.
 const RELAYS={A:'wss://broker.emqx.io:8084/mqtt',B:'wss://broker.hivemq.com:8884/mqtt',C:'wss://test.mosquitto.org:8081/mqtt'};
-const LOCAL=location.hostname==='localhost';if(LOCAL)RELAYS.Z='ws://localhost:8888';
+if(location.hostname==='localhost')RELAYS.Z='ws://localhost:8888';
 const topic=(room,t)=>'insync-card-game/'+room+'/'+t;
-const heart='<svg viewBox="0 0 24 24" fill="#ff7a59"><path d="M12 21C5 15 2 11.500 2 7.800 2 4.600 4.400 3 7 3c2 0 4 1.200 5 3 1-1.800 3-3 5-3 2.600 0 5 1.600 5 4.800C22 11.500 19 15 12 21z"/></svg>';
-const star='<svg viewBox="0 0 24 24" fill="#ffd166"><path d="M12 1.500l3.200 6.800 7.300.9-5.400 5.100 1.400 7.400L12 18l-6.500 3.700 1.400-7.400L1.500 9.200l7.300-.9z"/></svg>';
-const pips=(n,svg,word)=>`<span class="pips" aria-label="${n} ${word}">${n?svg.repeat(n):'0 '+word}</span>`;
-let last='';const paint=h=>{if(h!==last){last=h;app.innerHTML=h;return true}};
+const ICON={
+  sync:'<svg viewBox="0 0 48 48"><rect x="5" y="12" width="20" height="28" rx="4" fill="#ff7a59" transform="rotate(-12 15 26)"/><rect x="23" y="12" width="20" height="28" rx="4" fill="#ffd166" transform="rotate(12 33 26)"/><rect x="14" y="8" width="20" height="28" rx="4" fill="#fff3e4"/><path d="M20 22h8" stroke="#3a1035" stroke-width="4" stroke-linecap="round"/></svg>',
+  dial:'<svg viewBox="0 0 48 48"><path d="M3 36a21 21 0 0 1 42 0z" fill="#fff3e4"/><path d="M24 36L27 15.200A21 21 0 0 1 39 21.200z" fill="#ffd166"/><path d="M24 36L34 18" stroke="#f0503f" stroke-width="4" stroke-linecap="round"/><circle cx="24" cy="36" r="5" fill="#2b8c94"/></svg>',
+  rare:'<svg viewBox="0 0 48 48"><path d="M14 8h20l10 12-20 22L4 20z" fill="#6db8ff"/><path d="M14 8l-1 12h22L34 8zM13 20l11 22 11-22z" fill="#cfe6ff"/><path d="M24 8l-11 12h22z" fill="#fff"/></svg>',
+  age:'<svg viewBox="0 0 48 48"><path d="M6 26h36v16H6z" fill="#fff3e4"/><path d="M6 26h36v5c-3 4-6 4-9 0-3 4-6 4-9 0-3 4-6 4-9 0-3 4-6 4-9 0z" fill="#ff8fc0"/><path d="M15 15v11M24 15v11M33 15v11" stroke="#5fd4c4" stroke-width="4"/><path d="M15 5c4 5 2 8 0 8s-4-3 0-8zM24 5c4 5 2 8 0 8s-4-3 0-8zM33 5c4 5 2 8 0 8s-4-3 0-8z" fill="#ffd166"/></svg>'};
+let last='';
+const times=()=>{const f=(sel,fn)=>document.querySelectorAll(sel).forEach(e=>{const t=String(fn(e));if(e.textContent!==t)e.textContent=t});
+  f('[data-until]',e=>Math.max(0,Math.ceil((e.dataset.until-Date.now())/1000)));f('[data-since]',e=>clock(Math.max(0,(Date.now()-e.dataset.since)/1000)))};
+setInterval(times,100);
+const paint=(h,g='')=>{document.body.dataset.g=g;if(h===last)return false;last=h;app.innerHTML=h;times();return true};
 const awake=async()=>{try{await navigator.wakeLock.request('screen')}catch{}};
 addEventListener('visibilitychange',()=>{if(!document.hidden)awake()});
 
-// ---------- rules (runs on the TV) ----------
-const maxLevel=n=>({2:12,3:10,4:8,5:7,6:6}[n]||5);
-const REWARD={2:'stars',3:'lives',5:'stars',6:'lives',8:'stars',9:'lives'};
-const AWAY=14000;
-const fresh=()=>({phase:'lobby',players:[],level:0,lives:0,stars:0,pile:[],msg:'',out:[],until:0});
-const inn=g=>g.players.filter(p=>p.in);
-const here=g=>inn(g).filter(p=>Date.now()-p.seen<AWAY);
-const allYes=g=>{const h=here(g);return h.length>0&&h.every(p=>p.yes)};
-const clearYes=g=>g.players.forEach(p=>p.yes=false);
-function deal(g){
-  const deck=Array.from({length:100},(_,i)=>i+1);
-  for(let i=99;i>0;i--){const j=Math.floor(Math.random()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]]}
-  inn(g).forEach(p=>p.hand=deck.splice(0,g.level).sort((a,b)=>a-b));
-  g.pile=[];g.out=[];g.msg='';clearYes(g);g.phase='ready';
-}
-function begin(g){
-  g.players=g.players.filter(p=>Date.now()-p.seen<AWAY);
-  g.players.forEach(p=>{p.in=true;p.hand=[]});
-  Object.assign(g,{level:1,lives:Math.min(5,g.players.length),stars:1,top:maxLevel(g.players.length)});deal(g);
-}
-function pause(g,ms){g.phase='pause';g.until=Date.now()+ms;clearYes(g)}
-function settle(g){ // after a pause or a play: is the level or game over?
-  if(g.lives<1){g.phase='lost';return}
-  if(inn(g).some(p=>p.hand.length)){g.phase='play';g.out=[];g.msg='';return}
-  if(g.level>=g.top){g.phase='won';return}
-  const r=REWARD[g.level],cap=r==='stars'?3:5;g.msg='';
-  if(r&&g[r]<cap){g[r]++;g.msg=r==='stars'?'You earned a star':'You earned a life'}
-  g.out=[];g.phase='clear';g.until=Date.now()+4000;
-}
+// ---------- the room (runs on the TV) ----------
+const fresh=()=>({phase:'lobby',game:'',players:[],n:0});
+const idle=g=>g.phase==='lobby'||g.phase==='over';
+const toLobby=g=>{g.players.forEach(q=>q.in=false);g.game='';go(g,'lobby')};
 function act(g,m){ // returns a sound name, or nothing
-  const p=g.players.find(x=>x.id===m.id);if(!p)return;
-  if(m.t==='play'&&g.phase==='play'&&p.in&&p.hand[0]===m.card){
-    p.hand.shift();g.pile.push(m.card);
-    const out=[];inn(g).forEach(q=>{while(q.hand.length&&q.hand[0]<m.card)out.push({n:q.hand.shift(),who:q.name})});
-    if(out.length){g.lives--;g.out=out.sort((a,b)=>a.n-b.n);g.msg=`${p.name} played ${m.card} too soon`;pause(g,4500);return 'bad'}
-    if(!inn(g).some(q=>q.hand.length)){settle(g);return 'win'}
-    return 'play';
+  const p=byId(g,m.id);if(!p)return;
+  const G=GAMES[g.game];
+  if(captain(g)===p.id){
+    if(m.t==='start'&&idle(g)&&Object.hasOwn(GAMES,m.game)&&count(g)>=GAMES[m.game].min){
+      g.players=g.players.filter(isHere);g.players.forEach(q=>{q.in=true;q.score=0;q.yes=false});g.game=m.game;GAMES[m.game].begin(g);return 'win'}
+    if(m.t==='reset'){toLobby(g);return 'tick'}
+    if(m.t==='skip'&&G&&G.skip&&m.n===g.n){G.skip(g);return 'tick'}
+    if(m.t==='drop'){g.players=g.players.filter(isHere);if(g.phase!=='lobby'&&inn(g).length<2)toLobby(g);else if(G&&G.dropped)G.dropped(g);return 'tick'}
   }
-  if(m.t==='ready'&&g.phase==='ready'&&p.in){p.yes=true;if(allYes(g)){clearYes(g);g.phase='play'}return 'tick'}
-  if(m.t==='star'&&g.phase==='play'&&p.in&&g.stars>0){clearYes(g);p.yes=true;g.phase='vote';g.msg=`${p.name} wants to use a star`;starVote(g);return 'tick'}
-  if(m.t==='yes'&&g.phase==='vote'&&p.in){p.yes=true;starVote(g);return 'tick'}
-  if(m.t==='no'&&g.phase==='vote'&&p.in){clearYes(g);g.phase='play';g.msg='';return}
-  if(captain(g)!==p.id)return;
-  if(m.t==='start'&&['lobby','won','lost'].includes(g.phase)&&here2(g)>=2){begin(g);return 'win'}
-  if(m.t==='reset'){g.players.forEach(q=>{q.in=false;q.hand=[]});g.phase='lobby';g.out=[];g.msg=''}
-  if(m.t==='drop'){g.players=g.players.filter(q=>Date.now()-q.seen<AWAY);if(inn(g).length<2&&g.phase!=='lobby'){g.players.forEach(q=>{q.in=false;q.hand=[]});g.phase='lobby'}else if(g.phase==='play')settle(g)}
-}
-const here2=g=>g.players.filter(p=>Date.now()-p.seen<AWAY).length;
-const captain=g=>(g.players.find(p=>Date.now()-p.seen<AWAY)||{}).id;
-function starVote(g){if(!allYes(g))return;g.stars--;g.out=inn(g).filter(p=>p.hand.length).map(p=>({n:p.hand.shift(),who:p.name})).sort((a,b)=>a.n-b.n);g.msg='Star used: everyone drops their lowest card';pause(g,4500)}
-function tick(g){
-  if(g.phase==='pause'&&Date.now()>g.until){settle(g);return true}
-  if(g.phase==='clear'&&Date.now()>g.until){g.level++;deal(g);return true}
+  if(G&&p.in&&!idle(g))return G.act(g,p,m);
 }
 function hello(g,m){
-  let p=g.players.find(x=>x.id===m.id);
-  if(!p){if(g.players.length>=8)return;p={id:m.id,hand:[],in:false,yes:false};g.players.push(p)}
+  let p=byId(g,m.id);
+  if(!p){if(g.players.length>=8)return;p={id:m.id,in:false,yes:false};g.players.push(p)}
   p.name=String(m.name||'Player').slice(0,14);p.seen=Date.now();
 }
-const view=(g,p)=>({phase:p.in||g.phase==='lobby'?g.phase:['won','lost'].includes(g.phase)?'lobby':'wait',name:p.name,hand:p.hand,yes:p.yes,level:g.level,top:g.top,lives:g.lives,stars:g.stars,pile:g.pile[g.pile.length-1]||0,msg:g.msg,cap:captain(g)===p.id,count:here2(g),away:g.players.filter(q=>Date.now()-q.seen>=AWAY).map(q=>q.name)});
+function view(g,p){
+  const G=GAMES[g.game],playing=G&&p.in&&g.phase!=='lobby';
+  return {game:playing?g.game:'',phase:playing?g.phase:idle(g)?'lobby':'wait',n:g.n,name:p.name,cap:captain(g)===p.id,count:count(g),skip:!!(G&&G.skip),
+    away:g.players.filter(q=>!isHere(q)).map(q=>q.name),...(playing?G.view(g,p):{})};
+}
 
 // ---------- TV ----------
 let audio;
@@ -150,8 +156,8 @@ function connect(url,ms){return new Promise((ok,no)=>{
 async function tv(){
   try{audio=new(window.AudioContext||window.webkitAudioContext)()}catch{}
   awake();if(location.hash!=='#tv')history.replaceState(null,'','#tv');
-  paint('<div class="ph"><div class="mid"><h1>In Sync</h1><p class="soft">Opening a room</p></div></div>');
-  let saved=store.get('insync-tv');if(saved&&Date.now()-saved.at>18e5)saved=null;
+  paint('<div class="ph"><div class="mid"><h1>Game night</h1><p class="soft">Opening a room</p></div></div>');
+  let saved=store.get('insync-tv');if(saved&&(Date.now()-saved.at>18e5||!('game' in saved.g)))saved=null;
   let room=saved&&saved.room,g=saved?saved.g:fresh(),c;
   const order=Object.keys(RELAYS).sort((a,b)=>(b===(room||'')[0])-(a===(room||'')[0])||(b==='Z')-(a==='Z'));
   for(const k of order){try{c=await connect(RELAYS[k],7000);if(!room||room[0]!==k)room=k+rand(4);break}catch{}}
@@ -165,28 +171,21 @@ async function tv(){
   };
   c.on('connect',()=>c.subscribe(topic(room,'up'),{qos:1}));c.subscribe(topic(room,'up'),{qos:1});
   c.on('message',(_,b)=>{let m;try{m=JSON.parse(b)}catch{return}if(!m||typeof m.id!=='string'||m.id.length>20||/[^A-Z]/.test(m.id))return;
-    if(m.t==='hi')hello(g,m);else sound(act(g,m));push()});
-  setInterval(()=>{if(tick(g)){if(g.phase==='clear'||g.phase==='won')sound('win');push()}},250);
+    if(m.t==='hi')hello(g,m);else sound(act(g,m));if(m.t!=='draft')push()});
+  let beep=0;
+  setInterval(()=>{const G=GAMES[g.game],s=G&&g.phase!=='lobby'&&G.tick(g);if(s){sound(s);push()}
+    if(g.game==='rare'&&g.phase==='ask'){const left=Math.ceil((g.until-Date.now())/1000);if(left<=5&&left>0&&left!==beep)sound('tick');beep=left}},200);
   setInterval(push,3000);push();
 }
 function draw(g,room,url,qr){
-  if(g.phase==='lobby')return paint(`<div class="lobby"><div><h1>In Sync</h1><p>Play every card in order, lowest to highest. No talking, no signals.</p>
-    <div class="names">${g.players.map(p=>`<span>${esc(p.name)}</span>`).join('')||'<p class="soft">Scan to join. You need at least two players.</p>'}</div>
-    ${here2(g)>1?`<p style="margin-top:4vh">${esc(g.players.find(p=>p.id===captain(g)).name)} can start the game</p>`:''}</div>
+  if(g.phase==='lobby')return paint(`<div class="lobby"><div><h1>Game night</h1><div class="menu">${Object.entries(GAMES).map(([k,G])=>`<div>${ICON[k]}<b>${G.name}</b><span class="soft">${G.blurb}</span></div>`).join('')}</div>
+    ${g.players.length?`<div class="names">${g.players.map(p=>`<span>${esc(p.name)}</span>`).join('')}</div>`:''}
+    <p style="margin-top:2vh">${count(g)>1?esc(byId(g,captain(g)).name)+' picks the game':'Scan to join. You need at least two players.'}</p></div>
     <div><div class="qr">${qr}</div><p class="code">${room}</p></div></div>`);
-  const pile=g.pile.slice(-4),tilt=[-7,5,-3,4,-5,6];
-  const cards=pile.map((n,i)=>{const k=g.pile.length-pile.length+i,top=i===pile.length-1;return `<div class="card ${top&&g.phase!=='ready'?'new':''}" style="${top?'':`transform:rotate(${tilt[k%6]}deg);opacity:.75`}">${n}</div>`}).join('');
-  const lost=g.out.length?`<div class="lost">${g.out.map(o=>`<div><div class="card">${o.n}</div>${esc(o.who)}</div>`).join('')}</div>`:'';
-  const mid={ready:`<div><p class="big">Level ${g.level}</p><p class="msg">Look at your cards. Tap ready when you’re focused.</p></div>`,
-    play:g.pile.length?`<div class="pile">${cards}</div>`:'<p class="big">Lowest card first</p>',
-    vote:`<div><p class="big">Use a star?</p><p class="msg">${esc(g.msg)}. Everyone has to agree.</p></div>`,
-    pause:`<div><p class="msg">${esc(g.msg)}</p>${lost}</div>`,
-    clear:`<div><p class="big">Level ${g.level} cleared</p><p class="msg">${esc(g.msg)}</p></div>`,
-    won:'<div><p class="big">You did it</p><p class="msg">Every level cleared, perfectly in sync.</p></div>',
-    lost:`<div><p class="big">Out of lives</p><p class="msg">You reached level ${g.level} of ${g.top}. ${esc(g.msg)}.</p>${lost}</div>`}[g.phase];
-  paint(`<div class="tv ${g.phase==='pause'&&g.msg.includes('too soon')?'bad':''}"><div class="top"><span>Level ${g.level} of ${g.top}</span><div class="stats">${pips(g.lives,heart,'lives')}${pips(g.stars,star,'stars')}</div></div>
-    <div class="table">${mid}</div>
-    <div class="seats">${inn(g).map(p=>`<div class="seat ${p.yes?'ok':''} ${Date.now()-p.seen>=AWAY?'away':''}">${esc(p.name)}<div class="backs">${'<i></i>'.repeat(p.hand.length)}</div></div>`).join('')}</div></div>`);
+  const G=GAMES[g.game];
+  paint(`<div class="tv ${G.bad&&G.bad(g)?'bad':''}"><div class="top"><span>${G.name}</span><span>${G.side(g)}</span></div>
+    <div class="table"><div>${G.tv(g)}</div></div>
+    <div class="seats">${g.phase==='over'&&g.game!=='sync'?'':inn(g).map(p=>`<div class="seat ${p.yes?'ok':''} ${isHere(p)?'':'away'}"${g.game==='dial'&&g.phase==='show'?` style="box-shadow:inset 0 -.8vh ${color(g,p)}"`:''}>${esc(p.name)} ${G.seat(g,p)}</div>`).join('')}</div></div>`,g.game);
 }
 
 // ---------- phone ----------
@@ -196,41 +195,70 @@ async function phone(room,name){
   const say=t=>paint(`<div class="ph"><div class="mid"><h2>${t}</h2><p class="soft">Room ${esc(room)}</p></div></div>`);
   say('Joining');
   const c=mqtt.connect(RELAYS[room[0]],{clientId:'insync_'+rand(12),keepalive:20,reconnectPeriod:1500});c.on('error',()=>{});
-  let v=null,heard=Date.now(),prev='';
-  const send=o=>c.publish(topic(room,'up'),JSON.stringify({id,...o}),{qos:o.t==='hi'?0:1});
+  let v=null,heard=Date.now(),prev='',draftTimer;
+  const local={n:-1,text:'',aim:50,until:0};               // what's being typed or aimed, kept across redraws
+  const send=o=>c.publish(topic(room,'up'),JSON.stringify({id,n:v?v.n:0,...o}),{qos:o.t==='hi'?0:1});
   const hi=()=>{if(c.connected)send({t:'hi',name})};
+  const aimAt=x=>{local.aim=Math.max(0,Math.min(100,x));const n=app.querySelector('[data-needle]');if(n)n.style.transform=`rotate(${local.aim*1.8-90}deg)`;const r=document.getElementById('aim');if(r&&+r.value!==Math.round(local.aim))r.value=local.aim};
+  const show=()=>{
+    if(v.n!==local.n)Object.assign(local,{n:v.n,text:'',aim:50,until:Date.now()+(v.left||0)});
+    if(paint(hand(v,local),v.game)){const t=app.querySelector('input[type=text]');if(t){t.value=local.text;t.focus()}aimAt(local.aim)}
+  };
   c.on('connect',()=>c.subscribe(topic(room,'p/'+id),{qos:0},hi));
   c.on('message',(_,b)=>{heard=Date.now();try{v=JSON.parse(b)}catch{return}
-    if(v.phase==='pause'&&prev!=='pause'&&navigator.vibrate)navigator.vibrate(200);prev=v.phase;hand(v)});
+    const k=v.phase+v.n;if(k!==prev&&navigator.vibrate&&(v.phase==='pause'||v.phase==='ask'||(v.boss&&['clue','peek'].includes(v.phase))))navigator.vibrate(150);prev=k;show()});
   setInterval(()=>{if(!document.hidden)hi();if(Date.now()-heard>12000)say(v?'Reconnecting to the TV':'Can’t find that room')},3000);
   addEventListener('visibilitychange',()=>{if(!document.hidden){heard=Date.now();c.connected?hi():c.reconnect()}});
-  app.onclick=e=>{const b=e.target.closest('[data-t]');if(!b||b.disabled)return;
-    const o={t:b.dataset.t};if(o.t==='play')o.card=+b.dataset.card;
-    if(!c.connected)return;send(o);if(o.t==='play')b.disabled=true};
+  app.onclick=e=>{const b=e.target.closest('[data-t]');if(!b||b.disabled||!c.connected)return;
+    const d=b.dataset,o={t:d.t};if(d.card)o.card=+d.card;if(d.game)o.game=d.game;if(d.id2)o.id2=d.id2;if(d.ok)o.ok=d.ok==='1';
+    if(d.t==='clue'||d.t==='answer'){o.val=local.text.trim();if(!o.val)return}
+    if(d.t==='aim')o.val=Math.round(local.aim);
+    clearTimeout(draftTimer);send(o);if(d.t==='play')b.disabled=true};
+  app.oninput=e=>{if(e.target.id==='aim')return aimAt(+e.target.value);
+    if(e.target.type==='text'){local.text=e.target.value;if(v.phase==='ask'){clearTimeout(draftTimer);draftTimer=setTimeout(()=>{if(c.connected)send({t:'draft',val:local.text})},300)}}};
+  app.onkeydown=e=>{if(e.key==='Enter'&&e.target.type==='text'){const b=app.querySelector('[data-send]');if(b)b.click()}};
+  const drag=e=>{const s=e.target.closest&&e.target.closest('[data-aim] .dial');if(!s||!(e.buttons||e.type==='pointerdown'))return;
+    const r=s.getBoundingClientRect(),x=e.clientX-(r.left+r.width/2),y=Math.max(0,r.top+r.height*240/246-e.clientY);if(Math.hypot(x,y)<18)return;aimAt(100-Math.atan2(y,x)/Math.PI*100)};
+  app.onpointerdown=drag;app.onpointermove=drag;
 }
-function hand(v){
-  const bar=`<div class="bar"><strong>${esc(v.name)}</strong>${v.level?`<span class="pips">${pips(v.lives,heart,'lives')}&nbsp;${pips(v.stars,star,'stars')}</span>`:''}</div>`;
+function hand(v,local){
+  const btn=(t,label,x='')=>`<button data-t="${t}" ${x}>${label}</button>`,wait=t=>`<p class="soft">${t}</p>`;
+  const menu=()=>v.cap?`${v.count<2?wait('Waiting for one more player'):''}<div class="full">${Object.entries(GAMES).map(([k,G])=>`<button class="game" data-t="start" data-game="${k}" ${v.count<G.min?'disabled':''}>${ICON[k]}<b>${G.name}</b><small>${G.blurb}</small></button>`).join('')}</div>`:wait('Waiting for the first player to pick a game');
+  const again=()=>v.cap?`<div class="full">${btn('start','Play again',`data-game="${v.game}" ${v.count<2?'disabled':''}`)}${btn('reset','Pick another game','class="alt"')}</div>`:wait('Waiting for the first player to pick what’s next');
+  const over=()=>`<h2>${esc(v.note)}</h2>${v.rows?board(null,v.rows):''}${again()}`;
+  const next=t=>btn('next',t||'Next round');
   const rest=a=>`<div class="rest">${a.map(n=>`<div class="card">${n}</div>`).join('')}</div>`;
-  const start=t=>v.cap?`<button data-t="start" ${v.count<2?'disabled':''}>${t}</button>`:'<p class="soft">Waiting for the first player to start</p>';
-  const lobby=v.cap?'<button class="alt" data-t="reset">Show the join code</button>':'';
-  const mid={
-    lobby:`<h2>You’re in</h2><p class="soft">${v.count<2?'Waiting for one more player':v.count+' players here'}</p>${start('Start game')}`,
-    wait:'<h2>Game in progress</h2><p class="soft">You’ll be dealt in when the next one starts.</p>',
-    ready:`<h2>Level ${v.level}</h2>${rest(v.hand)}<button data-t="ready" ${v.yes?'disabled':''}>${v.yes?'Waiting for the others':'I’m ready'}</button>`,
-    play:v.hand.length?`<p class="soft">${v.pile?'On the table: '+v.pile:'Nothing played yet'}</p><button class="card play" data-t="play" data-card="${v.hand[0]}" aria-label="Play ${v.hand[0]}">${v.hand[0]}</button><p>Tap to play</p>${rest(v.hand.slice(1))}`:'<h2>All your cards are down</h2><p class="soft">Stay quiet while the others finish.</p>',
-    vote:`<h2>Use a star?</h2><p class="soft">Everyone drops their lowest card.</p>${rest(v.hand)}${v.yes?'<p>Waiting for the others</p>':'<button data-t="yes">Yes, use it</button>'}<button class="alt" data-t="no">${v.yes?'Cancel':'No, keep playing'}</button>`,
-    pause:`<h2>${esc(v.msg)}</h2><p class="soft">Take a breath</p>${rest(v.hand)}`,
-    clear:`<h2>Level ${v.level} cleared</h2><p>${esc(v.msg)}</p>`,
-    won:`<h2>You did it</h2>${start('Play again')}${lobby}`,
-    lost:`<h2>Out of lives</h2><p class="soft">You reached level ${v.level} of ${v.top}</p>${start('Play again')}${lobby}`}[v.phase];
-  const foot=v.phase==='play'?`<button class="alt" data-t="star" ${v.stars?'':'disabled'}>Suggest a star</button>`:'';
-  const menu=v.cap&&!['lobby','won','lost'].includes(v.phase)?`<details><summary>Game options</summary>${v.away.length?`<button class="alt" data-t="drop">Remove ${esc(v.away.join(', '))}</button>`:''}<button class="alt" data-t="reset">End game</button></details>`:'';
-  paint(`<div class="ph">${bar}<div class="mid">${mid}</div>${foot}${menu}</div>`);
+  const ends=()=>`<div class="ends"><b>${esc(v.l)}</b><b>${esc(v.r)}</b></div>`;
+  const M={
+    '':{lobby:()=>`<h2>${v.cap?'Pick a game':'You’re in'}</h2>${menu()}`,wait:()=>'<h2>Game in progress</h2><p class="soft">You’ll join when the next one starts.</p>'},
+    sync:{
+      ready:()=>`<h2>Level ${v.level}</h2>${rest(v.hand)}${btn('ready',v.yes?'Waiting for the others':'I’m ready',v.yes?'disabled':'')}`,
+      play:()=>(v.hand.length?`<p class="soft">${v.pile?'On the table: '+v.pile:'Nothing played yet'}</p><button class="card play" data-t="play" data-card="${v.hand[0]}" aria-label="Play ${v.hand[0]}">${v.hand[0]}</button><p>Tap to play</p>${rest(v.hand.slice(1))}`:'<h2>All your cards are down</h2><p class="soft">Stay quiet while the others finish.</p>')+btn('star','Suggest a star','class="alt" '+(v.stars?'':'disabled')),
+      vote:()=>`<h2>Use a star?</h2><p class="soft">Everyone drops their lowest card.</p>${rest(v.hand)}${v.yes?wait('Waiting for the others'):btn('yes','Yes, use it')}${btn('no',v.yes?'Cancel':'No, keep playing','class="alt"')}`,
+      pause:()=>`<h2>${esc(v.msg)}</h2><p class="soft">Take a breath</p>${rest(v.hand)}`,
+      clear:()=>`<h2>Level ${v.level} cleared</h2><p>${esc(v.msg)}</p>`,
+      over:()=>`<h2>${v.lives>0?'You did it':'Out of lives'}</h2><p class="soft">You reached level ${v.level} of ${v.top}</p>${again()}`},
+    dial:{
+      clue:()=>v.boss?`<h2>Give a clue</h2><p class="soft">Name something that belongs right at the target. No numbers, and don’t use the words on the scale.</p><div class="full">${dialSvg({target:v.target})}${ends()}<input type="text" id="clue" aria-label="Your clue" placeholder="Your clue" maxlength="40" autocomplete="off">${btn('clue','Send clue','data-send')}${v.swapped?'':btn('swap','Give me a different scale','class="alt"')}</div>`:`<h2>${esc(v.who)} is thinking</h2><p class="soft">You’ll get a clue for a hidden spot on this scale.</p>${ends()}`,
+      aim:()=>v.boss?`<h2>“${esc(v.clue)}”</h2><p class="soft">Keep a straight face while they aim.</p><div class="full">${dialSvg({target:v.target})}${ends()}</div>`:v.yes?`<h2>Locked in</h2>${wait('Waiting for the others')}`:`<h2>“${esc(v.clue)}”</h2><div class="full" data-aim>${dialSvg({needles:[{v:50,c:v.c,live:true}]})}${ends()}<input type="range" id="aim" min="0" max="100" aria-label="Your guess, from ${esc(v.l)} to ${esc(v.r)}">${btn('aim','Lock it in')}</div>`,
+      show:()=>`<h2>${v.boss?`Your clue earned ${v.got}`:v.got===null?'No guess this time':['Way off','','Close, 2 points','So close, 3 points','Bullseye, 4 points'][v.got]}</h2><div class="full">${dialSvg({target:v.target,needles:v.mine===null?[]:[{v:v.mine,c:v.c}]})}${ends()}${next('Next')}</div>`,over},
+    rare:{
+      ask:()=>v.yes?`<h2>Answer’s in</h2><p>${esc(v.ans)}</p>${wait('Waiting for the others')}`:`<p class="big" data-until="${local.until}"></p><h2>${esc(v.q)}</h2><div class="full"><input type="text" id="answer" aria-label="Your answer" placeholder="Something rare" maxlength="40" autocomplete="off" autocorrect="off">${btn('answer','Lock it in','data-send')}</div>`,
+      judge:()=>v.items.length?`<h2>Does it count?</h2><p class="soft">${esc(v.q)}</p><div class="full">${v.items.map(i=>`<div class="vote"><p><b>${esc(i.text)}</b> from ${esc(i.name)}</p><div class="two">${[[1,'Yes'],[0,'No']].map(([o,l])=>`<button class="alt ${i.vote===!!o?'on':''}" data-t="vote" data-id2="${esc(i.id)}" data-ok="${o}">${l}</button>`).join('')}</div></div>`).join('')}</div>`:`<h2>Not on my list</h2>${wait('The others are voting on your answer')}`,
+      show:()=>`<p class="big">${v.got}</p><h2>${esc(v.label)}</h2><p>${esc(v.ans)}</p>${next(v.last?'See the winner':'Next question')}`,over},
+    age:{
+      peek:()=>v.boss?`<p class="soft">Your secret age. Keep it hidden.</p><p class="big">${v.num}</p><p>Answer only yes or no. They have to say the exact number.</p>${btn('go','Start the clock')}`:`<h2>${esc(v.who)} has a secret age</h2><p class="soft">Ask yes-or-no questions out loud, like “Would I be retired?”</p>`,
+      run:()=>v.boss?`<p class="soft">You are</p><p class="big">${v.num}</p>${btn('stop','They got it','class="stop"')}${btn('giveup','Give up on this one','class="alt"')}`:'<h2>Ask away</h2><p class="soft">Yes-or-no questions only. Say the exact number to stop the clock.</p>',
+      who:()=>v.boss?`<h2>Who got it?</h2><div class="full">${v.others.map(o=>btn('who',esc(o.name),`data-id2="${esc(o.id)}"`)).join('')}${btn('resume','Oops, keep the clock going','class="alt"')}</div>`:`<h2>${v.time}</h2>${wait(esc(v.who)+' is picking who got it')}`,
+      show:()=>`<p class="big">${v.num}</p><h2>${v.got?'Solved in '+v.time:'Nobody got it'}</h2>${next(v.last?'See the winner':'Next round')}${v.boss&&v.got?btn('resume','Oops, keep the clock going','class="alt"'):''}`,over}};
+  const bar=`<div class="bar"><strong>${esc(v.name)}</strong>${v.game==='sync'?`<span class="pips">${pips(v.lives,heart,'lives')}&nbsp;${pips(v.stars,star,'stars')}</span>`:`<span class="soft">${v.game?GAMES[v.game].name:''}</span>`}</div>`;
+  const opts=v.cap&&!['lobby','over'].includes(v.phase)?`<details><summary>Game options</summary>${v.skip&&v.phase!=='show'?btn('skip','Skip this turn','class="alt"'):''}${v.away.length?btn('drop','Remove '+esc(v.away.join(', ')),'class="alt"'):''}${btn('reset','End game','class="alt"')}</details>`:'';
+  return `<div class="ph">${bar}<div class="mid">${M[v.game][v.phase]()}</div>${opts}</div>`;
 }
 
 // ---------- front door ----------
 function home(room){
-  paint(`<div class="ph"><form class="mid" id="f"><h1>In Sync</h1><p class="soft">${room?'Joining room '+esc(room):'A silent card game for 2 to 8 players'}</p>
+  paint(`<div class="ph"><form class="mid" id="f"><h1>Game night</h1><p class="soft">${room?'Joining room '+esc(room):'Party games for 2 to 8 players'}</p>
     ${room?'':'<button type="button" id="tv" autofocus>Use this screen as the TV</button><p class="soft">or join from your phone</p><input id="code" aria-label="Room code" placeholder="Room code" maxlength="5" autocapitalize="characters" autocomplete="off">'}
     <input id="name" aria-label="Your name" placeholder="Your name" maxlength="14" autocomplete="off" value="${esc(store.get('insync-name')||'')}"><button class="${room?'':'alt'}">Join game</button><p id="err" role="alert"></p></form></div>`);
   const $=i=>document.getElementById(i);if(!room){$('tv').onclick=tv;$('tv').focus()}
@@ -239,7 +267,7 @@ function home(room){
     if(!n)return $('err').textContent='Enter your name.';phone(r,n)};
 }
 const h=location.hash.slice(1);
-if(!window.mqtt||!window.qrcode)app.innerHTML='<div class="ph"><div class="mid"><h2>Couldn’t load the game</h2><p class="soft">Check your internet and reload.</p></div></div>';
+if(!window.mqtt||!window.qrcode||typeof GAMES==='undefined'||typeof RARE==='undefined')app.innerHTML='<div class="ph"><div class="mid"><h2>Couldn’t load the game</h2><p class="soft">Check your internet and reload.</p></div></div>';
 else if(h==='tv')tv();else home(/^[A-Z]{5}$/i.test(h)?h.toUpperCase():'');
 addEventListener('hashchange',()=>location.reload());
 }
