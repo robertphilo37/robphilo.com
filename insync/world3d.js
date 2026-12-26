@@ -19,7 +19,7 @@ function room(x0,z0,x1,z1,wall,floor,doors){ // four papered walls with doorways
 }
 const MAPS={
   house:buildHouse(),
-  office:buildOffice(),museum:buildMuseum(),bank:buildBank()
+  office:buildOffice(),museum:buildMuseum(),bank:buildBank(),white:buildWhiteHouse()
 };
 Object.values(MAPS).forEach(m=>m.solid=m.boxes.filter(b=>b.solid));
 /** Keeps a round body out of walls and furniture. */
@@ -104,7 +104,7 @@ GAMES.under={
   name:'Undercover 3D',min:2,blurb:'A thief, a detective, 26 suspects',staged:true,three:g=>g.map||'office',
   begin(g){inn(g).forEach(p=>p.score=0);g.order=null;turnsFor(g,perPlayer(g,2,1,1));nextTurn(g,g=>this.round(g))},
   round(g){
-    const M=mapFor(g),k=g.map;g.e=Array.from({length:GUESTS},()=>{const [x,z]=freeSpot(k);return {x,z,yaw:Math.random()*6.28,a:0,wait:Math.random()*4,path:[]}});g.e.push({x:M.start[0],z:M.start[1],yaw:0,a:0,wait:0,path:[]});
+    const M=mapFor(g),k=g.map;g.e=Array.from({length:GUESTS},()=>{const [x,z]=freeSpot(k);return {x,z,yaw:Math.random()*6.28,a:0,wait:Math.random()*4,path:[]}});g.e.push({x:M.start[0],z:M.start[1],yaw:M.yaw||0,a:0,wait:0,path:[]});
     g.items=M.loot.map(()=>0);g.toast='';g.tries=hiders(g).length+2;const o=shuffle(Array.from({length:GUESTS},(_,i)=>i));
     inn(g).forEach((p,i)=>{p.ent=p===boss(g)?COP:o[i];p.gen=rnd(1e6);p.cash=0;p.stun=0;p.caught=false;p.got=0});go(g,'brief');
   },
@@ -116,7 +116,7 @@ GAMES.under={
     if(g.phase==='show'&&m.t==='next'&&m.n===g.n){nextTurn(g,g=>this.round(g));return g.phase==='over'?'win':'tick'}
     if(g.phase!=='run'||p.caught||NOW()<p.stun)return;const e=g.e[p.ent],M=MAPS[g.map];
     if(m.t==='p3'){if(m.gen!==p.gen||![m.x,m.z,m.yaw].every(Number.isFinite))return;const [x,z]=bump(g.map,m.x,m.z,.25);Object.assign(e,{x,z,yaw:m.yaw,a:[0,1,2,3].includes(m.a)?m.a:0});return}
-    if(!b&&m.t==='steal'){const l=M.loot[m.k];if(!l||g.items[m.k]>NOW()||Math.hypot(e.x-l[2],e.z-l[3])>2.2)return;p.cash+=l[1];g.items[m.k]=NOW()+25000;this.say(g,`${l[0]} stolen from the ${M.rooms[roomAt(M.rooms,l[2],l[3])][0].replace(/^[A-Z](?=[a-z])/,c=>c.toLowerCase()).replace('egypt','Egypt')}!`);return 'good'}
+    if(!b&&m.t==='steal'){const l=M.loot[m.k];if(!l||g.items[m.k]>NOW()||Math.hypot(e.x-l[2],e.z-l[3])>2.2)return;p.cash+=l[1];g.items[m.k]=NOW()+25000;this.say(g,`${l[0]} stolen from the ${M.rooms[roomAt(M.rooms,l[2],l[3])][0].replace(/^[A-Z](?=[a-z])/,c=>c.toLowerCase()).replace('egypt','Egypt').replace('oval','Oval')}!`);return 'good'}
     if(b&&m.t==='bust'){const t=g.e[m.k];if(!t||m.k===COP||t.a===5||g.tries<1||Math.hypot(e.x-t.x,e.z-t.z)>4)return;
       const v=hiders(g).find(q=>q.ent===m.k&&!q.caught);t.a=5;
       if(v){v.caught=true;this.say(g,`Got ${v.name}! The loot is recovered`);if(hiders(g).every(q=>q.caught))this.end(g);return 'win'}
@@ -154,7 +154,7 @@ GAMES.under={
     if(g.phase==='over')return overTv(g,winner(g,'score'),ranked(g,'score',p=>'$'+p.score));
     const b=boss(g),h=hiders(g),names=h.map(p=>esc(p.name)).join(' and '),loot=h.reduce((s,p)=>s+p.cash,0);
     return `<div class="view3 vig"><p class="cam3" id="cam3"></p>${g.phase==='run'?'<p class="toast3" id="toast3"></p>':''}</div><div class="foot">${{
-      brief:`<span><b>${esc(b.name)}</b> is the detective. <b>${names}</b> ${h.length>1?'are thieves':'is the thief'}, somewhere in this ${MAPS[g.map].place}.</span>`,
+      brief:`<span><b>${esc(b.name)}</b> is the detective. <b>${names}</b> ${h.length>1?'are thieves':'is the thief'}, somewhere ${MAPS[g.map].where||'in this '+MAPS[g.map].place}.</span>`,
       run:`<span>Stolen so far: <b>$${loot}</b></span><b class="t" data-left="${g.until}"></b><span>${esc(b.name)}: <b>${g.tries}</b> wrong ${g.tries===1?'arrest':'arrests'} left</span>`,
       show:`<span>${h.map(p=>p.caught?`${esc(p.name)} was arrested and lost $${p.cash}`:`${esc(p.name)} got away with $${p.cash}`).join('. ')}.${b.got?` ${esc(b.name)} earns $${b.got}.`:''}</span>`}[g.phase]}</div>`;
   },
@@ -318,7 +318,7 @@ function tv3(g,force){
     // the TV is the security room: one camera at a time, and a close-up of each thief at the end
     const out=g.phase==='show'?hiders(g):[],who=out.length?out[Math.floor(t/4)%out.length]:null,M=MAPS[g.map||'office'],nc=M.cams.length,cm=M.cams[Math.floor(t/7)%nc],q=M.rooms[cm[0]],long=(q[3]-q[1])/(q[4]-q[2])>3.2;cam.near=.06;let tag;
     if(who){const e=g.e[who.ent],a=e.yaw+Math.sin(t*.5)*.35,c=new THREE.Vector3(e.x,1.3,e.z),dir=new THREE.Vector3(Math.sin(a),.08,Math.cos(a)).normalize(),w=new THREE.Raycaster(c,dir,0,2.3).intersectObjects(o.world,false)[0],d=w?Math.max(.95,w.distance-.1):2.1;cam.fov=50;cam.position.copy(c).addScaledVector(dir,d);cam.lookAt(c);g.e.forEach((q,i)=>{o.bodies['g'+i].visible=i===who.ent||Math.hypot(q.x-cam.position.x,q.z-cam.position.z)>1});tag=(who.caught?'Busted: ':'Got away: ')+who.name}
-    else{g.e.forEach((q,i)=>{o.bodies['g'+i].visible=true});cam.fov=64;cam.position.set(cm[1],M.H-.45,cm[2]);const pan=Math.sin(t*.4);cam.lookAt((q[1]+q[3])/2+(long?0:pan*1.6),.7,(q[2]+q[4])/2+(long?pan*.5:0));tag=`Camera ${Math.floor(t/7)%nc+1}: ${q[0]}`}
+    else{g.e.forEach((q,i)=>{o.bodies['g'+i].visible=true});cam.fov=64;const hi=q[5]||M.H,tall=hi>4.8;cam.fov=tall?74:64;cam.position.set(cm[1],tall?3:hi-.45,cm[2]);const pan=Math.sin(t*.4);cam.lookAt((cm[3]??(q[1]+q[3])/2)+(long?0:pan*1.3),cm[4]??(tall?1.75:.7),(cm[5]??(q[2]+q[4])/2)+(long?pan*.5:0));tag=`Camera ${Math.floor(t/7)%nc+1}: ${q[0]}`}
     cam.updateProjectionMatrix();const te=document.getElementById('cam3');if(te&&te.textContent!==tag)te.textContent=tag;
   }else{
     const show=g.phase==='show',hs=hiders(g);
