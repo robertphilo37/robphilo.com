@@ -191,17 +191,16 @@ GAMES.wall={
     if(g.phase==='over')return;
     if(!boss(g)){nextTurn(g,g=>this.round(g));return 'tick'}
     if(g.phase==='hide'){const h=here(g).filter(p=>p!==boss(g));if(NOW()>g.until+2500||h.length&&h.every(p=>p.yes)){this.seek(g);return 'win'}}
-    if(g.phase==='seek'){if(NOW()>g.until){this.end(g);return 'bad'}const k=Math.floor((NOW()-g.at)/10000);if(k>0&&k!==g.gig){g.gig=k;return 'giggle'}}
+    if(g.phase==='seek'){if(NOW()>g.until){this.end(g);return 'bad'}}
   },
   frame(g,force){
     const el=document.getElementById('stage'),now=performance.now();if(!el||!force&&(now-wallLast<60||g.phase==='hide'))return;wallLast=now;
     const c=el.getContext('2d');c.drawImage(art(g.seed),0,0);if(g.phase==='hide')return;
-    const t=NOW()-g.at,show=g.phase==='show';
-    hiders(g).forEach((p,i)=>{
-      if(!p.spot)return;const h=p.spot,key=p.id+g.seed,img=sprites[key]||(sprites[key]=disguise(h)),q=t%10000,wig=!show&&p.found===null&&t>9000&&q<500?Math.sin(q/25)*4:0,at={...h,x:h.x+wig};
+    const show=g.phase==='show';
+    hiders(g).forEach(p=>{
+      if(!p.spot)return;const h=p.spot,key=p.id+g.seed,img=sprites[key]||(sprites[key]=disguise(h)),at=h;
       if(show||p.found!==null)outline(c,at,20,color(g,p));fig(c,at,img);
-      const open=show||p.found!==null||(t+i*1700)%6000<450||wig;
-      if(open)POSES[h.pose].eyes.forEach(([x,y])=>{const ex=at.x+(x-GW/2)*UNIT,ey=at.y+(y-GH/2)*UNIT;c.fillStyle='#fff';c.beginPath();c.arc(ex,ey,6.5,0,7);c.fill();c.fillStyle='#111';c.beginPath();c.arc(ex,ey,3.2,0,7);c.fill()});
+      if(show||p.found!==null)POSES[h.pose].eyes.forEach(([x,y])=>{const ex=at.x+(x-GW/2)*UNIT,ey=at.y+(y-GH/2)*UNIT;c.fillStyle='#fff';c.beginPath();c.arc(ex,ey,6.5,0,7);c.fill();c.fillStyle='#111';c.beginPath();c.arc(ex,ey,3.2,0,7);c.fill()});
       if(show||p.found!==null)label(c,p.name,h.x,h.y-(h.y>150?90:-90),32,'#111',color(g,p));
     });
     g.miss.forEach(([x,y])=>{[['#fff',18],['#e0263c',10]].forEach(([s,w])=>{c.strokeStyle=s;c.lineWidth=w;c.beginPath();c.moveTo(x-24,y-24);c.lineTo(x+24,y+24);c.moveTo(x+24,y-24);c.lineTo(x-24,y+24);c.stroke()})});
@@ -229,8 +228,8 @@ function partyPhone(v,local,{btn,wait,next,over}){
         :`<div class="mission"><div class="mug small">${person(v.me)}</div><div><b>You’re ${FOLKS[v.me]}</b><ul>${v.todo.map((t,i)=>`<li data-todo="${i}">${t[0]}</li>`).join('')}</ul></div></div><p class="soft">Stand still at each spot for two seconds</p><div class="stick" data-stick><i></i></div>`,
       show:()=>`<h2>${v.boss?(v.got?`You caught ${v.got/3===1?'one':v.got/3}`:'Nobody caught'):v.caught?'They got you':v.done?'Perfect crime':'You never got caught'}</h2><p class="soft">+${v.got} points</p>${next(v.last?'See the winner':'Next round')}`,over},
     wall:{
-      hide:()=>v.boss?`<h2>Watch the TV</h2><p class="soft">Study that picture. Soon someone will be hiding in it.</p>`:v.yes?`<h2>You’re in</h2>${wait('Hold still. No giggling.')}`:`<div class="studio"><p class="lead"><b data-until="${local.until}"></b> seconds. Tap a hiding spot, then paint yourself to match.</p><canvas id="mini" width="800" height="450"></canvas><canvas id="zoom" width="720" height="560"></canvas><div class="pal"></div><div class="tools"><button class="alt" data-tool="size">Big brush</button><button class="alt" data-tool="fill">Fill</button><button class="alt" data-tool="pose">Pose</button><button class="alt" data-tool="wipe">Erase</button></div><button data-tool="done">Done hiding</button></div>`,
-      seek:()=>v.boss?`<div class="studio"><p class="lead">Slide your finger to aim. Look at the TV. <b>${v.shots}</b> ${v.shots===1?'grab':'grabs'} left</p><canvas id="hunt" width="800" height="450"></canvas><button class="stop small" data-tool="grab">Grab!</button><p class="soft">Watch for blinking eyes. They giggle every ten seconds.</p></div>`:v.found!==null?`<h2>Found you</h2><p class="soft">You lasted ${v.found} seconds</p>`:'<h2>Shhh</h2><p class="soft">Don’t look at yourself on the TV. They’ll follow your eyes.</p>',
+      hide:()=>v.boss?`<h2>Watch the TV</h2><p class="soft">Study that picture. Soon someone will be hiding in it.</p>`:v.yes?`<h2>You’re in</h2>${wait('Hold still.')}`:`<div class="studio"><p class="lead"><b data-until="${local.until}"></b> seconds. Tap a hiding spot, then paint yourself to match.</p><canvas id="mini" width="800" height="450"></canvas><canvas id="zoom" width="720" height="560"></canvas><div class="pal"></div><div class="tools"><button class="alt" data-tool="size">Big brush</button><button class="alt" data-tool="fill">Fill</button><button class="alt" data-tool="pose">Pose</button><button class="alt" data-tool="wipe">Erase</button></div><button data-tool="done">Done hiding</button></div>`,
+      seek:()=>v.boss?`<div class="studio"><p class="lead">Slide your finger to aim. Look at the TV. <b>${v.shots}</b> ${v.shots===1?'grab':'grabs'} left</p><canvas id="hunt" width="800" height="450"></canvas><button class="stop small" data-tool="grab">Grab!</button><p class="soft">Look for edges that don’t quite line up.</p></div>`:v.found!==null?`<h2>Found you</h2><p class="soft">You lasted ${v.found} seconds</p>`:'<h2>Shhh</h2><p class="soft">Don’t look at yourself on the TV. They’ll follow your eyes.</p>',
       show:()=>`<h2>${v.boss?(v.caught?'Good eye':'They vanished'):v.found===null?'Never found':`Found in ${v.found} seconds`}</h2>${v.boss?'':`<p class="soft">+${v.got} seconds</p>`}${next(v.last?'See the winner':'Next round')}`,over}
   };
 }
