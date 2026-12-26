@@ -74,7 +74,7 @@ const turnTo=(a,b,k)=>{let d=(b-a)%(Math.PI*2);if(d>Math.PI)d-=Math.PI*2;if(d<-M
 const r2=x=>Math.round(x*100)/100;
 
 // ---------- Camouflage ----------
-const PAINT_MS=100000,HUNT_MS=90000;
+const PAINT_MS=150000,HUNT_MS=90000;
 GAMES.camo={
   name:'Camouflage 3D',min:2,blurb:'Paint your body, hide in the house',staged:true,three:'house',
   begin(g){inn(g).forEach(p=>p.score=0);turnsFor(g,perPlayer(g,2,1,1));nextTurn(g,g=>this.round(g))},
@@ -83,7 +83,7 @@ GAMES.camo={
     const b=boss(g)===p;
     if(m.t==='p3'){if(b&&g.phase==='seek'&&[m.x,m.z,m.yaw,m.pitch].every(Number.isFinite))g.eye={x:m.x,z:m.z,yaw:m.yaw,pitch:m.pitch};return}
     if(m.t==='need'){this.share(g);return}
-    if(g.phase==='paint'&&!b&&m.t==='skin'&&m.rid===g.rid&&!p.yes&&Array.isArray(m.d)&&m.d.length<=9000&&m.d.every(Number.isInteger)&&Array.isArray(m.pal)&&m.pal.length<=60&&m.pal.every(c=>/^#[0-9a-f]{6}$/.test(c))&&[m.x,m.z,m.yaw].every(Number.isFinite)){
+    if(g.phase==='paint'&&!b&&m.t==='skin'&&m.rid===g.rid&&!p.yes&&Array.isArray(m.d)&&m.d.length<=16000&&m.d.every(Number.isInteger)&&Array.isArray(m.pal)&&m.pal.length<=60&&m.pal.every(c=>/^#[0-9a-f]{6}$/.test(c))&&[m.x,m.z,m.yaw].every(Number.isFinite)){
       const [x,z]=bump('house',m.x,m.z,.1);p.h={x:r2(x),z:r2(z),yaw:r2(m.yaw),pose:[0,1,2,3].includes(m.pose)?m.pose:0};p.skin={d:m.d,pal:m.pal};p.yes=true;return 'tick'}
     if(g.phase==='seek'&&b&&g.shots>0&&m.n===g.n){
       if(m.t==='hit'){const q=byId(g,m.id2);if(q&&q!==p&&q.found===null&&q.h){q.found=Math.max(1,Math.round((NOW()-g.at)/1000));if(hiders(g).every(h=>h.found!==null))this.end(g);return 'win'}}
@@ -194,7 +194,7 @@ function patch(k){ // one 2-meter square of wallpaper, flooring or fabric
   return texCanvas[k]=e;
 }
 const E3={r:null,scenes:{},cam:null};
-const PARTS=6,TILE=128; // torso, head, arms, legs on one 384x256 picture
+const PARTS=6,TILE=256; // torso, head, arms, legs on one 384x256 picture
 function mergeGeo(list){
   const T=THREE,g=new T.BufferGeometry(),pos=[],nor=[],uv=[],col=[];let colored=false;
   list.forEach(({geo,m,c})=>{const q=geo.index?geo.toNonIndexed():geo.clone();if(m)q.applyMatrix4(m);const P=q.attributes.position,k=c&&new T.Color(c);if(c)colored=true;
@@ -291,7 +291,7 @@ function tv3(g,force){
 }
 
 // ---------- a phone's own view ----------
-const P3={on:false,key:'',x:0,z:0,yaw:0,face:0,pitch:-.12,a:0,mode:'move',pal:[],d:[],pose:0,ink:'#ffffff',size:9,send:null,v:null,ents:[]};
+const P3={on:false,key:'',x:0,z:0,yaw:0,face:0,pitch:-.12,a:0,mode:'move',pal:[],d:[],pose:0,ink:'#ffffff',size:14,zoom:2.8,px:0,py:0,tool:'paint',undo:[],send:null,v:null,ents:[]};
 const STICK=66;
 function phone3(v,local,send){
   P3.v=v;P3.send=send;P3.until=local.until;
@@ -309,7 +309,7 @@ function enter3(){
     const same=v.game==='camo'&&P3.rid===v.rid;P3.key=key;P3.a=0;P3.mode='move';P3.charge=0;
     if(v.game==='camo'){
       if(v.boss){Object.assign(P3,{x:0,z:-3,yaw:Math.PI,pitch:-.05})}
-      else if(!same){Object.assign(P3,{x:v.h.x,z:v.h.z,yaw:0,face:0,pitch:-.2,d:[],pal:[],pose:0,ink:'#ffffff'});const o=scene3('house');Object.keys(o.bodies).forEach(k=>{o.s.remove(o.bodies[k]);delete o.bodies[k]})}
+      else if(!same){Object.assign(P3,{x:v.h.x,z:v.h.z,yaw:0,face:0,pitch:-.2,d:[],pal:[],pose:0,ink:'#ffffff',undo:[],trace:false,tool:'paint',zoom:2.8,px:0,py:0});const o=scene3('house');Object.keys(o.bodies).forEach(k=>{o.s.remove(o.bodies[k]);delete o.bodies[k]})}
       else if(v.phase!=='paint'){P3.x=v.h.x;P3.z=v.h.z;P3.face=v.h.yaw;P3.pose=v.h.pose}
       P3.rid=v.rid;
     }else if(v.at){P3.x=v.at[0];P3.z=v.at[1];P3.face=v.at[2];P3.yaw=v.at[2]+Math.PI;P3.pitch=-.18}
@@ -323,7 +323,7 @@ function patch3(){
   if($('cash3'))$('cash3').textContent='$'+v.cash;
   if($('news3'))$('news3').textContent=v.stun>0?'Cover blown! Frozen for a few seconds':v.toast||'';
   if($('shots3'))$('shots3').textContent=v.shots;
-  if($('tools3')){const p=P3.mode==='paint';$('tools3').hidden=!p;const m=$('mode3');if(m)m.textContent=p?'Walk':'Paint';const s=document.querySelector('[data-s3]');if(s)s.hidden=p;document.body.classList.toggle('painting',p);const h=$('pal3'),ph=(P3.sw||[]).map(c=>`<button data-c3="${c}" class="${c===P3.ink?'on':''}" style="background:${c}" aria-label="Color ${c}"></button>`).join('');if(h&&P3.palWas!==ph+v.n){P3.palWas=ph+v.n;h.innerHTML=ph}const z=$('size3');if(z)z.textContent=P3.size>9?'Small brush':'Big brush';const q=$('pose3');if(q)q.textContent='Pose: '+['stand','star','ball','lie down'][P3.pose];const k=$('pick3');if(k)k.classList.toggle('on',!!P3.pick)}
+  if($('tools3')){const p=P3.mode==='paint';$('tools3').hidden=!p;const m=$('mode3');if(m)m.textContent=p?'Unlock and walk':'Lock spot and paint';const s=document.querySelector('[data-s3]');if(s)s.hidden=p;document.body.classList.toggle('painting',p);const h=$('pal3'),ph=(P3.sw||[]).map(c=>`<button data-c3="${c}" class="${c===P3.ink?'on':''}" style="background:${c}" aria-label="Color ${c}"></button>`).join('');if(h&&P3.palWas!==ph+v.n){P3.palWas=ph+v.n;h.innerHTML=ph}const z=$('dot3');if(z){const w=Math.max(4,Math.min(34,P3.size*.9));z.style.cssText=`width:${w}px;height:${w}px;background:${P3.ink}`}const br=$('brush3');if(br&&document.activeElement!==br)br.value=P3.size;const zo=$('zoom3');if(zo&&document.activeElement!==zo)zo.value=-P3.zoom;const vw=$('view3b');if(vw){vw.textContent=P3.tool==='view'?'Back to paint':'Move view';vw.classList.toggle('on',P3.tool==='view')}const tr=$('trace3');if(tr)tr.classList.toggle('on',!!P3.trace);const un=$('undo3');if(un)un.classList.toggle('dim',!P3.undo.length);const q=$('pose3');if(q)q.textContent=['Standing','Star','Ball','Lying'][P3.pose];const k=$('pick3');if(k)k.classList.toggle('on',!!P3.pick)}
 }
 function sample3(hit){const u=hit.uv,k=hit.object.userData.tex;if(!u||!k)return null;const f=q=>((q%1)+1)%1,d=patch(k).getContext('2d').getImageData(Math.min(255,Math.floor(f(u.x)*256)),Math.min(255,Math.floor((1-f(u.y))*256)),1,1).data;return '#'+[d[0],d[1],d[2]].map(q=>q.toString(16).padStart(2,'0')).join('')}
 function nearColors(){ // look outward from the body and collect the colors around it
@@ -337,17 +337,26 @@ const myBody=()=>scene3('house').bodies['me'];
 function paintAt(x,y){
   const o=scene3('house'),ray=new THREE.Raycaster();ray.setFromCamera(new THREE.Vector2(x/innerWidth*2-1,1-y/innerHeight*2),E3.cam);
   const b=myBody();if(!b)return false;const h=ray.intersectObjects(b.userData.meshes,false)[0];
-  if(P3.pick){const w=ray.intersectObjects(o.world,false)[0],c=w&&sample3(w);if(c){P3.ink=c;if(!P3.sw.includes(c)){P3.sw=[c,...P3.sw].slice(0,8)}P3.pick=false;patch3()}return true}
+  if(P3.pick){const w=(ray.near=E3.cam.near,ray.intersectObjects(o.world,false)[0]),c=w&&sample3(w);if(c){P3.ink=c;if(!P3.sw.includes(c)){P3.sw=[c,...P3.sw].slice(0,8)}P3.pick=false;patch3()}return true}
   if(!h||!h.uv)return false;const px=Math.round(h.uv.x*TILE*3),py=Math.round((1-h.uv.y)*TILE*2),l=P3.d.length;
-  if(l>=4&&P3.d[l-2]===P3.size&&Math.hypot(P3.d[l-4]-px,P3.d[l-3]-py)<P3.size*.35)return true;
-  if(l<8800){P3.d.push(px,py,P3.size,ink3());dab3(b,px,py,P3.size,P3.ink)}return true;
+  if(l>=4&&P3.d[l-2]===P3.size&&P3.d[l-1]===P3.pal.indexOf(P3.ink)&&Math.hypot(P3.d[l-4]-px,P3.d[l-3]-py)<P3.size*.3)return true;
+  if(l<15900){P3.d.push(px,py,P3.size,ink3());dab3(b,px,py,P3.size,P3.ink)}return true;
 }
 const sendSkin=()=>P3.send({t:'skin',rid:P3.rid,d:P3.d,pal:P3.pal,x:r2(P3.x),z:r2(P3.z),yaw:r2(P3.face),pose:P3.pose});
+/** The side of the body facing away from the nearest wall: that's what a seeker will see. */
+function openSide(){const o=scene3('house'),ray=new THREE.Raycaster();ray.far=9;let best=P3.face,far=-1;const D=[];
+  for(let i=0;i<24;i++){const a=i*Math.PI/12;ray.set(new THREE.Vector3(P3.x,1,P3.z),new THREE.Vector3(Math.sin(a),0,Math.cos(a)));const h=ray.intersectObjects(o.world,false)[0];D.push(h?h.distance:9)}
+  D.forEach((d,i)=>{const back=D[(i+12)%24],v=Math.min(d,4)-back*1.2;if(far===-1||v>far){far=v;best=i*Math.PI/12}});return best}
+function redraw3(){const b=myBody();if(!b)return;fill3(b,'#ffffff');wear(b,{d:P3.d,pal:P3.pal})}
+function undo3(){const p=P3.undo.pop();if(p===undefined)return;P3.d=Array.isArray(p)?p:P3.d.slice(0,p);redraw3()}
+/** Paints a smooth line between two points on the screen, so thin brushes don't leave gaps. */
+function line3(x0,y0,x1,y1){const n=Math.max(1,Math.min(26,Math.ceil(Math.hypot(x1-x0,y1-y0)/2.2)));let hit=false;for(let i=1;i<=n;i++)hit=paintAt(x0+(x1-x0)*i/n,y0+(y1-y0)*i/n)||hit;return hit}
+addEventListener('input',e=>{if(e.target.id==='brush3'){P3.size=+e.target.value;patch3()}if(e.target.id==='zoom3'){P3.zoom=-e.target.value}});
 function press3(k){
   const v=P3.v;
-  if(k==='mode'){P3.mode=P3.mode==='paint'?'move':'paint';P3.a=0;if(P3.mode==='paint'){P3.sw=nearColors();if(!P3.sw.includes(P3.ink))P3.ink=P3.sw[0];P3.yaw=P3.face;P3.pitch=-.1}}
-  if(k==='size')P3.size=P3.size>9?9:22;if(k==='pick')P3.pick=!P3.pick;if(k==='pose')P3.pose=(P3.pose+1)%4;if(k==='turn')P3.face+=Math.PI/4;
-  if(k==='fill'){P3.d=[0,0,99,ink3()];fill3(myBody(),P3.ink)}
+  if(k==='mode'||k==='mode3b'){P3.mode=P3.mode==='paint'?'move':'paint';P3.a=0;if(P3.mode==='paint'){P3.sw=nearColors();if(!P3.sw.includes(P3.ink))P3.ink=P3.sw[0];P3.yaw=openSide();P3.pitch=-.12;P3.zoom=2.8;P3.px=P3.py=0;P3.tool='paint'}else P3.trace=false}
+  if(k==='view')P3.tool=P3.tool==='view'?'paint':'view';if(k==='trace')P3.trace=!P3.trace;if(k==='undo')undo3();if(k==='pick'){P3.pick=!P3.pick;P3.tool='paint'}if(k==='pose')P3.pose=(P3.pose+1)%4;if(k==='turn')P3.face+=Math.PI/4;
+  if(k==='fill'){P3.undo.push(P3.d.slice());P3.d=[0,0,99,ink3()];fill3(myBody(),P3.ink)}
   if(k==='done')sendSkin();
   if(k==='shoot'&&v.shots>0&&!(P3.cool>Date.now())){P3.cool=Date.now()+500;const o=scene3('house'),ray=new THREE.Raycaster();ray.setFromCamera(new THREE.Vector2(0,0),E3.cam);const targets=[];v.hid.forEach(h=>{const b=o.bodies[h.id+v.rid];if(b&&h.found===null)targets.push(...b.userData.meshes)});
     const a=ray.intersectObjects(targets,false)[0],w=ray.intersectObjects(o.world,false)[0];
@@ -360,14 +369,20 @@ addEventListener('pointerdown',e=>{
   if(!P3.on)return;const t=e.target.closest?e.target:null;if(!t)return;
   const c=t.closest('[data-c3]');if(c){P3.ink=c.dataset.c3;P3.pick=false;patch3();return}
   const b=t.closest('[data-b3]');if(b){const k=b.dataset.b3;touch3[e.pointerId]={hold:k};if(k==='run')P3.run=true;else if(k==='steal')P3.stealing=true;else press3(k);return}
-  if(t.closest('button,details,.bar'))return;
+  if(t.closest('button,details,.bar,#tools3'))return;
   const s=t.closest('[data-s3]');if(s){const r=s.getBoundingClientRect();touch3[e.pointerId]={stick:true,x:r.left+r.width/2,y:r.top+r.height/2};stick3(e);return}
-  touch3[e.pointerId]={x:e.clientX,y:e.clientY,paint:P3.mode==='paint'&&paintAt(e.clientX,e.clientY)};
+  const free=Object.values(touch3).filter(q=>!q.stick&&!q.hold);
+  if(P3.mode==='paint'&&free.length){ // second finger: this is a pinch, so drop the dab the first finger just made
+    free.forEach(q=>{if(q.brush&&Date.now()-q.t<350)undo3();q.brush=false;q.pinch=true});touch3[e.pointerId]={x:e.clientX,y:e.clientY,pinch:true};patch3();return}
+  const q=touch3[e.pointerId]={x:e.clientX,y:e.clientY,t:Date.now()};
+  if(P3.mode==='paint'&&P3.tool==='paint'){const was=P3.d.length,picking=P3.pick;q.brush=!picking;if(!picking)P3.undo.push(was);q.paint=paintAt(e.clientX,e.clientY);q.busy=picking;if(P3.undo.length>60)P3.undo.shift();patch3()}
 });
 function stick3(e){const q=touch3[e.pointerId];let x=(e.clientX-q.x)/STICK,y=(e.clientY-q.y)/STICK;const l=Math.hypot(x,y);if(l>1){x/=l;y/=l}P3.sx=x;P3.sy=y;const k=document.querySelector('[data-s3] i');if(k)k.style.transform=`translate(${x*46}px,${y*46}px)`}
-addEventListener('pointermove',e=>{const q=touch3[e.pointerId];if(!P3.on||!q||q.hold)return;if(q.stick)return stick3(e);if(q.paint){paintAt(e.clientX,e.clientY);return}
+addEventListener('pointermove',e=>{const q=touch3[e.pointerId];if(!P3.on||!q||q.hold)return;if(q.stick)return stick3(e);
+  if(q.pinch){const o=Object.values(touch3).find(p=>p!==q&&p.pinch);if(o){const was=Math.hypot(q.x-o.x,q.y-o.y),now=Math.hypot(e.clientX-o.x,e.clientY-o.y);if(was>10&&now>10)P3.zoom=Math.max(.9,Math.min(6,P3.zoom*was/now));const f=P3.zoom*.0011;P3.px=Math.max(-1,Math.min(1,P3.px-(e.clientX-q.x)*f));P3.py=Math.max(-1,Math.min(1,P3.py+(e.clientY-q.y)*f));patch3()}q.x=e.clientX;q.y=e.clientY;return}
+  if(q.busy)return;if(q.brush){line3(q.x,q.y,e.clientX,e.clientY);q.x=e.clientX;q.y=e.clientY;return}
   P3.yaw-=(e.clientX-q.x)*.0062;P3.pitch=Math.max(-1.25,Math.min(1.1,P3.pitch-(e.clientY-q.y)*.005));q.x=e.clientX;q.y=e.clientY});
-const lift3=e=>{const q=touch3[e.pointerId];delete touch3[e.pointerId];if(!q)return;if(q.stick){P3.sx=P3.sy=0;const k=document.querySelector('[data-s3] i');if(k)k.style.transform=''}if(q.hold==='run')P3.run=false;if(q.hold==='steal')P3.stealing=false};
+const lift3=e=>{const q=touch3[e.pointerId];delete touch3[e.pointerId];if(!q)return;if(q.brush){const u=P3.undo;if(u.length&&u[u.length-1]===P3.d.length)u.pop();patch3()}if(q.stick){P3.sx=P3.sy=0;const k=document.querySelector('[data-s3] i');if(k)k.style.transform=''}if(q.hold==='run')P3.run=false;if(q.hold==='steal')P3.stealing=false};
 addEventListener('pointerup',lift3);addEventListener('pointercancel',lift3);
 function loop3(now){
   if(!P3.on||!P3.v)return;requestAnimationFrame(loop3);
@@ -388,7 +403,7 @@ function loop3(now){
   if(!camo||seeker){if(now-(P3.sent||0)>95){const q=[r2(P3.x),r2(P3.z),r2(camo?P3.yaw:P3.face),r2(P3.pitch),P3.a].join();if(q!==P3.was||now-P3.sent>600){P3.was=q;P3.sent=now;P3.send({t:'p3',x:r2(P3.x),z:r2(P3.z),yaw:r2(camo?P3.yaw:P3.face),pitch:r2(P3.pitch),a:P3.a,gen:v.gen})}}}
   // bodies
   if(camo){
-    if(!v.boss&&v.phase==='paint'){keep.add('me');const b=bodyFor(o,'me',()=>{const q=painted('me');wear(q,{d:P3.d,pal:P3.pal});return q});b.position.set(P3.x,0,P3.z);b.rotation.y=P3.face;animate(b,P3.a,t,P3.pose);
+    if(!v.boss&&v.phase==='paint'){keep.add('me');const b=bodyFor(o,'me',()=>{const q=painted('me');wear(q,{d:P3.d,pal:P3.pal});return q});b.position.set(P3.x,0,P3.z);b.rotation.y=P3.face;animate(b,P3.a,t,P3.pose);const mt=b.userData.meshes[0].material,gh=!!P3.trace&&P3.mode==='paint';if(mt.transparent!==gh){mt.transparent=gh;mt.opacity=gh?.4:1;mt.needsUpdate=true}
       if(Date.now()>P3.until-400&&P3.autoFor!==v.rid){P3.autoFor=v.rid;sendSkin()}}
     else (v.hid||[]).forEach(h=>{const k=h.id+v.rid;keep.add(k);const s=NET.skins[k],b=bodyFor(o,k,()=>painted(h.id));if(s!==undefined&&!b.userData.worn){b.userData.worn=true;wear(b,s)}if(s===undefined&&now-needLast>1500){needLast=now;P3.send({t:'need'})}b.position.set(h.x,0,h.z);b.rotation.y=h.yaw;const up=h.found!==null&&v.phase==='seek';animate(b,up?5:0,t,up?0:h.pose)});
   }else{
@@ -405,20 +420,24 @@ function loop3(now){
   }
   prune(o,keep);
   // camera
-  if(seeker&&v.phase==='seek'){P3.kick=Math.max(0,(P3.kick||0)-dt*6);cam.position.set(P3.x,1.55,P3.z);aimCam(P3.yaw,P3.pitch+(P3.kick||0)*.04)}
+  if(seeker&&v.phase==='seek'){cam.near=.06;P3.kick=Math.max(0,(P3.kick||0)-dt*6);cam.position.set(P3.x,1.55,P3.z);aimCam(P3.yaw,P3.pitch+(P3.kick||0)*.04)}
   else{
     let cx=P3.x,cz=P3.z;if(camo&&v.phase==='show'&&v.boss&&v.hid[0]){cx=v.hid[0].x;cz=v.hid[0].z}
-    const paint=camo&&P3.mode==='paint'&&v.phase==='paint',low=P3.pose>1&&camo,from=new THREE.Vector3(cx,paint?(low?.5:1):low?.9:1.5,cz),D=paint?2.7:3.1,dir=new THREE.Vector3(Math.sin(P3.yaw)*Math.cos(P3.pitch),-Math.sin(P3.pitch),Math.cos(P3.yaw)*Math.cos(P3.pitch)),ray=new THREE.Raycaster(from,dir,0,D+.2),h=ray.intersectObjects(o.world,false)[0],d=h?Math.max(.35,h.distance-.2):D;
-    P3.dist=P3.dist===undefined||d<P3.dist?d:P3.dist+(d-P3.dist)*Math.min(1,dt*5);cam.position.copy(from).addScaledVector(dir,P3.dist);if(cam.position.y<.12)cam.position.y=.12;cam.lookAt(from);
+    const paint=camo&&P3.mode==='paint'&&v.phase==='paint',low=P3.pose>1&&camo;
+    if(paint){const mid=low?.5:.95,cy=Math.cos(P3.yaw),sy=Math.sin(P3.yaw),tx=cx+cy*P3.px,ty=Math.max(.1,mid+P3.py),tz=cz-sy*P3.px,D=P3.zoom;
+      cam.position.set(tx+sy*Math.cos(P3.pitch)*D,Math.max(.1,ty-Math.sin(P3.pitch)*D),tz+cy*Math.cos(P3.pitch)*D);cam.lookAt(tx,ty,tz);{const c=new THREE.Vector3(tx,ty,tz),w=new THREE.Raycaster(c,cam.position.clone().sub(c).normalize(),0,1.15).intersectObjects(o.world,false)[0];cam.near=Math.max(.06,D-(w?w.distance-.03:1.15))}P3.dist=undefined;
+    }else{cam.near=.06;const from=new THREE.Vector3(cx,low?.9:1.5,cz),D=3.1,dir=new THREE.Vector3(Math.sin(P3.yaw)*Math.cos(P3.pitch),-Math.sin(P3.pitch),Math.cos(P3.yaw)*Math.cos(P3.pitch)),ray=new THREE.Raycaster(from,dir,0,D+.2),h=ray.intersectObjects(o.world,false)[0],shut=h&&h.distance<1.7,d=h&&!shut?h.distance-.2:D;if(shut)cam.near=Math.max(.06,D-Math.min(1.05,h.distance)+.03);   // back to a wall: look through it instead of squeezing in close
+    
+    P3.dist=P3.dist===undefined||d<P3.dist?d:P3.dist+(d-P3.dist)*Math.min(1,dt*5);cam.position.copy(from).addScaledVector(dir,P3.dist);if(cam.position.y<.12)cam.position.y=.12;cam.lookAt(from)}
   }
-  cam.fov=innerHeight>innerWidth?74:60;if(camo&&P3.mode==='paint'&&v.phase==='paint')cam.setViewOffset(innerWidth,innerHeight,0,innerHeight*.17,innerWidth,innerHeight);else if(cam.view)cam.clearViewOffset();cam.updateProjectionMatrix();r.render(o.s,cam);
+  cam.fov=innerHeight>innerWidth?74:60;if(camo&&P3.mode==='paint'&&v.phase==='paint')cam.setViewOffset(innerWidth,innerHeight,0,innerHeight*.18,innerWidth,innerHeight);else if(cam.view)cam.clearViewOffset();cam.updateProjectionMatrix();r.render(o.s,cam);
 }
 function phone3d(v,local,{btn,wait,next,over}){
   const stick='<div class="stick3" data-s3><i></i></div>',b3=(k,l,x='')=>`<button data-b3="${k}" ${x}>${l}</button>`;
   return {
     camo:{
       paint:()=>v.boss?`<h2>Watch the TV</h2><p class="soft">Learn the house. When time’s up, go find whoever’s painted into it.</p>`:v.yes?`<h2>You’re in place</h2>${wait('Don’t give it away')}`
-        :`<div class="hud"><p class="pill3"><b data-until="${local.until}"></b> sec</p><p class="tip3" id="hint3">Find a spot, then paint yourself to match. Drag to look around.</p></div><div class="ctl">${stick}<div class="col3">${b3('mode','Paint','id="mode3"')}${b3('done','Done hiding','class="alt"')}</div></div><div id="tools3" hidden><div class="pal" id="pal3"></div><div class="tools">${b3('size','Big brush','id="size3" class="alt"')}${b3('fill','Fill','class="alt"')}${b3('pick','Pick color','id="pick3" class="alt"')}${b3('turn','Turn','class="alt"')}</div>${b3('pose','Pose: stand','id="pose3" class="alt"')}</div>`,
+        :`<div class="hud"><p class="pill3"><b data-until="${local.until}"></b> sec</p><p class="tip3" id="hint3">Find a spot, then paint yourself to match. Drag to look around.</p></div><div class="ctl">${stick}<div class="col3">${b3('mode','Paint','id="mode3"')}${b3('done','Done hiding','class="alt"')}</div></div><div id="tools3" hidden><div class="pal" id="pal3"></div><div class="slide3"><label><span class="dotbox"><i id="dot3"></i></span><input type="range" id="brush3" min="2" max="44" step="1" aria-label="Brush size"></label><label><span>Zoom</span><input type="range" id="zoom3" min="-6" max="-0.9" step="0.05" aria-label="Zoom"></label></div><div class="tools">${b3('view','Move view','id="view3b" class="alt"')}${b3('trace','Trace','id="trace3" class="alt"')}${b3('undo','Undo','id="undo3" class="alt"')}${b3('fill','Fill all','class="alt"')}${b3('pick','Pick color','id="pick3" class="alt"')}${b3('pose','Pose','id="pose3" class="alt"')}${b3('turn','Turn','class="alt"')}${b3('mode','Walk','id="mode3b" class="alt"')}</div></div>`,
       seek:()=>v.boss?`<i class="cross"></i><div class="hud"><p class="pill3"><b data-until="${local.until}"></b> sec</p><p class="pill3"><b id="shots3"></b> shots</p></div><div class="ctl">${stick}<div class="col3">${b3('shoot','Tag','class="stop round3"')}</div></div>`:v.found!==null?`<div class="hud"><p class="tip3">Found after ${v.found} seconds!</p></div>`:`<div class="hud"><p class="pill3"><b data-until="${local.until}"></b> sec</p><p class="tip3">Hold still. Drag to look around for the seeker.</p></div>`,
       show:()=>`<div class="hud"><p class="tip3">${v.boss?`${v.hid.filter(h=>h.found!==null).length} of ${v.hid.length} found`:v.found===null?`Never found! +${v.got} seconds`:`Found in ${v.found} seconds`}</p></div><div class="ctl">${next(v.last?'See the winner':'Next round')}</div>`,over},
     under:{
