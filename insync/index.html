@@ -177,16 +177,17 @@ body:not(.in3d) #tools3{display:none}body.in3d{overflow:hidden;overscroll-behavi
 .stick3{width:150px;height:150px;flex:none;border-radius:50%;background:#0006;border:4px solid #fff8;display:grid;place-items:center;touch-action:none}.stick3[hidden],#tools3[hidden]{display:none}.stick3 i{width:68px;height:68px;border-radius:50%;background:#ffffffd9;pointer-events:none}
 .col3{display:grid;gap:8px;width:min(48vw,210px);margin-left:auto}.col3 button{min-height:52px;padding:8px 10px;-webkit-touch-callout:none}.col3 .dim{opacity:.55}.ph .col3 .stop{min-height:58px;font-size:20px;border-radius:16px}.ph .col3 .round3{height:120px;width:120px;border-radius:50%;margin-left:auto;font-size:28px}
 .ph button.charge{background:linear-gradient(90deg,#3ddc84 var(--p,0%),#ffd166 var(--p,0%));color:#111}
-#tools3{width:100%;display:grid;gap:8px;background:#0009;border-radius:18px;padding:10px}.painting #tools3{order:2;margin-top:auto}.painting .ctl{order:3}.painting .tip3{display:none}.painting .col3{width:100%;grid-template-columns:1fr}.painting #mode3{display:none}.slide3{display:grid;grid-template-columns:1fr 1fr;gap:14px;color:#fff;font-size:14px}.slide3 label{display:flex;align-items:center;gap:8px}.slide3 input[type=range]{height:34px}.dotbox{flex:none;width:36px;height:36px;display:grid;place-items:center}.dotbox i{border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #000}#tools3 .tools button{min-height:42px;padding:4px 2px;font-size:14px}#tools3 .dim{opacity:.45}#tools3 .pal button{min-height:36px}
+#tools3{width:100%;display:grid;gap:8px;background:#0009;border-radius:18px;padding:10px}.painting #tools3{order:2;margin-top:auto}.painting .ctl{order:3}.painting .tip3{display:none}.painting .col3{width:100%;grid-template-columns:1fr}.painting #mode3,.painting .col3 .two{display:none}#loupe3{position:fixed;width:132px;height:132px;border:4px solid #fff;border-radius:14px;box-shadow:0 4px 14px #0008;display:grid;place-items:center;pointer-events:none;z-index:4;box-sizing:content-box;margin:-4px}#loupe3[hidden]{display:none}#loupe3 b{border:2px solid #fff;border-radius:50%;box-shadow:0 0 0 1.500px #000}.col3 .two{gap:8px}.col3 .two button{padding:8px 2px}.slide3{display:grid;grid-template-columns:1fr 1fr;gap:14px;color:#fff;font-size:14px}.slide3 label{display:flex;align-items:center;gap:8px}.slide3 input[type=range]{height:34px}.dotbox{flex:none;width:36px;height:36px;display:grid;place-items:center}.dotbox i{border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #000}#tools3 .tools button{min-height:42px;padding:4px 2px;font-size:14px}#tools3 .dim{opacity:.45}#tools3 .pal button{min-height:36px}
 </style></head><body><div id="app"><div class="ph"><div class="mid"><h1>In Sync</h1><p class="soft">Loading</p></div></div></div>
 <script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
-<script src="answers.js?v=9"></script>
-<script src="games.js?v=9"></script>
-<script src="content.js?v=9"></script>
-<script src="more.js?v=9"></script>
-<script src="party.js?v=9"></script>
-<script src="world3d.js?v=9"></script>
+<script src="answers.js?v=10"></script>
+<script src="games.js?v=10"></script>
+<script src="content.js?v=10"></script>
+<script src="more.js?v=10"></script>
+<script src="party.js?v=10"></script>
+<script src="house.js?v=10"></script>
+<script src="world3d.js?v=10"></script>
 <script>
 {
 const app=document.getElementById('app');
