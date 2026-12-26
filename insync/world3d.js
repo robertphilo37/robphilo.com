@@ -19,16 +19,8 @@ function room(x0,z0,x1,z1,wall,floor,doors){ // four papered walls with doorways
 }
 const MAPS={
   house:buildHouse(),
-  gallery:{w:30,d:20,sky:'#1c1430',boxes:[
-    ...room(-15,-10,15,10,'damask','marble',[]),
-    box(-7.5,-5.5,.4,5,2.7,'damask2'),box(7.5,-5.5,.4,5,2.7,'damask2'),box(-7.5,5.5,.4,5,2.7,'damask2'),box(7.5,5.5,.4,5,2.7,'damask2'),
-    ...[[-3.6,-4],[3.6,-4],[-3.6,4],[3.6,4]].map(([x,z])=>box(x,z,.8,.8,3,'marble2')),
-    box(0,-9.2,3.4,.8,1,'gold'),box(-11.2,0,2.4,.7,.5,'wood'),box(11.2,0,2.4,.7,.5,'wood'),
-    box(0,0,5.4,3.6,.03,'carpet',0,false),box(-11.2,-5.6,4,4,.03,'plaid',0,false),box(11.2,5.6,4,4,.03,'plaid',0,false),
-    ...[-12.5,-9.8,9.8,12.5].map((x,i)=>box(x,-9.8,1.5,.08,1.2,['zig','leaves','dots','brick'][i],1.2,false)),...[-12,-4,4,12].map((x,i)=>box(x,9.8,1.8,.08,1.2,['stripes','check','zig','books'][i],1.2,false))]}
+  office:buildOffice()
 };
-const LOOT=[['Ruby',300,-12.8,-7.6],['Gold crown',500,0,0],['Emerald',300,12.8,7.6],['Pearls',200,-4.6,-7.6],['Diamond',400,4.6,7.6],['Old coin',150,12.6,-7.4],['Silver cup',150,-12.6,7.4],['Sapphire',250,4.8,-7.4],['Jade frog',250,-4.8,7.4],['Tiny violin',200,-13,-.1+2.6],['Dinosaur egg',350,13,-2.6]];
-LOOT.forEach(l=>MAPS.gallery.boxes.push(box(l[2],l[3],.8,.8,1,'marble2')));
 Object.values(MAPS).forEach(m=>m.solid=m.boxes.filter(b=>b.solid));
 /** Keeps a round body out of walls and furniture. */
 const STEP=.3;
@@ -106,10 +98,10 @@ GAMES.camo={
 // One detective, everyone else is a thief hiding among the guests. Trade roles every round.
 const GUESTS=26,HEIST_MS=120000,STROLL=1.45,DASH=3.1,PATROL=2.3,REWARD3=500,COP=GUESTS;
 GAMES.under={
-  name:'Undercover 3D',min:2,blurb:'A thief, a detective, 26 guests',staged:true,three:'gallery',
+  name:'Undercover 3D',min:2,blurb:'A thief, a detective, 26 coworkers',staged:true,three:'office',
   begin(g){inn(g).forEach(p=>p.score=0);turnsFor(g,perPlayer(g,2,1,1));nextTurn(g,g=>this.round(g))},
   round(g){
-    g.e=Array.from({length:GUESTS},()=>{const [x,z]=freeSpot('gallery');return {x,z,yaw:Math.random()*6.28,a:0,wait:Math.random()*4,path:[]}});g.e.push({x:0,z:-7,yaw:0,a:0,wait:0,path:[]});
+    g.e=Array.from({length:GUESTS},()=>{const [x,z]=freeSpot('office');return {x,z,yaw:Math.random()*6.28,a:0,wait:Math.random()*4,path:[]}});g.e.push({x:0,z:0,yaw:0,a:0,wait:0,path:[]});
     g.items=LOOT.map(()=>0);g.toast='';g.tries=hiders(g).length+2;const o=shuffle(Array.from({length:GUESTS},(_,i)=>i));
     inn(g).forEach((p,i)=>{p.ent=p===boss(g)?COP:o[i];p.gen=rnd(1e6);p.cash=0;p.stun=0;p.caught=false;p.got=0});go(g,'brief');
   },
@@ -119,12 +111,12 @@ GAMES.under={
     if(g.phase==='brief'&&m.t==='ready'){p.yes=true;return 'tick'}
     if(g.phase==='show'&&m.t==='next'&&m.n===g.n){nextTurn(g,g=>this.round(g));return g.phase==='over'?'win':'tick'}
     if(g.phase!=='run'||p.caught||NOW()<p.stun)return;const e=g.e[p.ent];
-    if(m.t==='p3'){if(m.gen!==p.gen||![m.x,m.z,m.yaw].every(Number.isFinite))return;const [x,z]=bump('gallery',m.x,m.z,.25);Object.assign(e,{x,z,yaw:m.yaw,a:[0,1,2,3].includes(m.a)?m.a:0});return}
-    if(!b&&m.t==='steal'){const l=LOOT[m.k];if(!l||g.items[m.k]>NOW()||Math.hypot(e.x-l[2],e.z-l[3])>2.2)return;p.cash+=l[1];g.items[m.k]=NOW()+25000;this.say(g,`The ${l[0].toLowerCase()} is gone!`);return 'good'}
+    if(m.t==='p3'){if(m.gen!==p.gen||![m.x,m.z,m.yaw].every(Number.isFinite))return;const [x,z]=bump('office',m.x,m.z,.25);Object.assign(e,{x,z,yaw:m.yaw,a:[0,1,2,3].includes(m.a)?m.a:0});return}
+    if(!b&&m.t==='steal'){const l=LOOT[m.k];if(!l||g.items[m.k]>NOW()||Math.hypot(e.x-l[2],e.z-l[3])>2.2)return;p.cash+=l[1];g.items[m.k]=NOW()+25000;this.say(g,`${l[0]} stolen from the ${ROOMS3[roomAt(l[2],l[3])][0].toLowerCase()}!`);return 'good'}
     if(b&&m.t==='bust'){const t=g.e[m.k];if(!t||m.k===COP||t.a===5||g.tries<1||Math.hypot(e.x-t.x,e.z-t.z)>4)return;
       const v=hiders(g).find(q=>q.ent===m.k&&!q.caught);t.a=5;
       if(v){v.caught=true;this.say(g,`Got ${v.name}! The loot is recovered`);if(hiders(g).every(q=>q.caught))this.end(g);return 'win'}
-      t.free=NOW()+3500;g.tries--;p.stun=NOW()+2500;this.say(g,'That was just a guest!');if(g.tries<1)this.end(g);return 'bad'}
+      t.free=NOW()+3500;g.tries--;p.stun=NOW()+2500;this.say(g,'That was just a coworker!');if(g.tries<1)this.end(g);return 'bad'}
   },
   end(g){const b=boss(g),h=hiders(g);h.forEach(p=>{p.got=p.caught?0:p.cash;p.score+=p.got});if(b){b.got=h.filter(p=>p.caught).length*REWARD3;b.score+=b.got}go(g,'show')},
   skip(g){if(g.phase==='brief')this.start(g);else if(g.phase==='run')this.end(g)},
@@ -143,8 +135,8 @@ GAMES.under={
       if(e.free){if(NOW()<e.free)return;e.free=0;e.a=0}
       if(e.wait>0){e.wait-=dt;if(e.look!==undefined)e.yaw=turnTo(e.yaw,e.look,Math.min(1,dt*4));if(e.bend>0){e.bend-=dt;e.a=2}else e.a=0;return}
       if(!e.path.length){ // pick somewhere to go: often a display case, like a thief would
-        if(Math.random()<.65){const l=pick(LOOT),a=Math.random()*6.28;const [x,z]=bump('gallery',l[2]+Math.cos(a)*1.05,l[3]+Math.sin(a)*1.05,.36);e.path=route('gallery',e.x,e.z,x,z);e.goal=l}
-        else{const [x,z]=freeSpot('gallery');e.path=route('gallery',e.x,e.z,x,z);e.goal=null}
+        if(Math.random()<.65){const l=pick(LOOT),a=Math.random()*6.28;const [x,z]=bump('office',l[2]+Math.cos(a)*1.05,l[3]+Math.sin(a)*1.05,.36);e.path=route('office',e.x,e.z,x,z);e.goal=l}
+        else{const [x,z]=freeSpot('office');e.path=route('office',e.x,e.z,x,z);e.goal=null}
         if(!e.path.length)e.wait=1;return}
       const [tx,tz]=e.path[0],dx=tx-e.x,dz=tz-e.z,d=Math.hypot(dx,dz);
       if(d<.12){e.path.shift();if(!e.path.length||Math.random()<.06){e.wait=.7+Math.random()*4;e.look=undefined;e.bend=0;if(!e.path.length&&e.goal){e.look=Math.atan2(e.goal[2]-e.x,e.goal[3]-e.z);if(Math.random()<.45){e.bend=1.6;e.wait=Math.max(e.wait,2.2)}}}return}
@@ -157,8 +149,8 @@ GAMES.under={
   tv(g){
     if(g.phase==='over')return overTv(g,winner(g,'score'),ranked(g,'score',p=>'$'+p.score));
     const b=boss(g),h=hiders(g),names=h.map(p=>esc(p.name)).join(' and '),loot=h.reduce((s,p)=>s+p.cash,0);
-    return `<div class="view3">${g.phase==='run'?'<p class="toast3" id="toast3"></p>':''}</div><div class="foot">${{
-      brief:`<span><b>${esc(b.name)}</b> is the detective. <b>${names}</b> ${h.length>1?'are thieves':'is the thief'}, somewhere in this crowd.</span>`,
+    return `<div class="view3 vig"><p class="cam3" id="cam3"></p>${g.phase==='run'?'<p class="toast3" id="toast3"></p>':''}</div><div class="foot">${{
+      brief:`<span><b>${esc(b.name)}</b> is the detective. <b>${names}</b> ${h.length>1?'are thieves':'is the thief'}, somewhere in this office.</span>`,
       run:`<span>Stolen so far: <b>$${loot}</b></span><b class="t" data-left="${g.until}"></b><span>${esc(b.name)}: <b>${g.tries}</b> wrong ${g.tries===1?'arrest':'arrests'} left</span>`,
       show:`<span>${h.map(p=>p.caught?`${esc(p.name)} was arrested and lost $${p.cash}`:`${esc(p.name)} got away with $${p.cash}`).join('. ')}.${b.got?` ${esc(b.name)} earns $${b.got}.`:''}</span>`}[g.phase]}</div>`;
   },
@@ -227,6 +219,7 @@ function propGeo(q){const T=THREE;let g,c=2*Math.PI*q.r/2,h=(q.h||q.r*3)/2;
   const u=g.attributes.uv;for(let i=0;i<u.count;i++)u.setXY(i,u.getX(i)*Math.max(1,Math.round(c)),u.getY(i)*h);return {geo:g,m:shift(q.x,q.k==='cyl'?q.y+q.h/2:q.y,q.z)}}
 function scene3(name){
   if(E3.scenes[name])return E3.scenes[name];
+  if(name==='office')return E3.scenes[name]=officeScene(MAPS.office);
   const T=THREE,m=MAPS[name],s=new T.Scene(),by={},world=[];s.background=new T.Color(m.sky);
   const plain=[],put=(t,q)=>{if(t[0]==='#')plain.push({...q,c:t});else (by[t]=by[t]||[]).push(q)};
   m.boxes.forEach(b=>b.t&&put(b.t,{geo:boxGeo(b),m:shift(b.x,b.y+b.h/2,b.z)}));(m.shapes||[]).forEach(q=>put(q.t,propGeo(q)));
@@ -235,7 +228,6 @@ function scene3(name){
   if(name!=='house'){const roof=new T.Mesh(new T.PlaneGeometry(m.w,m.d),new T.MeshBasicMaterial({color:'#2a1e44'}));roof.rotation.x=Math.PI/2;roof.position.y=3;s.add(roof)}
   s.add(new T.HemisphereLight('#ffffff','#b9b0c9',2.5));const sun=new T.DirectionalLight('#fff4dd',1.3);sun.position.set(4,9,6);s.add(sun);
   const o={s,world,bodies:{},loot:[]};
-  if(name==='gallery')LOOT.forEach((l,i)=>{const c=['#ff2e4d','#ffc93c','#1fd17a','#fff1f6','#bff4ff','#c98a4b','#dfe6ee','#2f6bff','#39b98a','#a8582a','#f3ead2'][i],geo=[()=>new T.OctahedronGeometry(.2),()=>new T.TorusGeometry(.17,.06,8,16),()=>new T.OctahedronGeometry(.2),()=>new T.TorusGeometry(.16,.045,8,16),()=>new T.OctahedronGeometry(.24),()=>new T.CylinderGeometry(.16,.16,.05,18),()=>new T.CylinderGeometry(.16,.07,.32,14),()=>new T.OctahedronGeometry(.18),()=>new T.SphereGeometry(.18,12,9),()=>new T.CapsuleGeometry(.09,.2,4,10),()=>new T.SphereGeometry(.2,14,10)][i]();const q=new T.Mesh(geo,new T.MeshStandardMaterial({color:c,metalness:.35,roughness:.25,emissive:c,emissiveIntensity:.25}));q.position.set(l[2],1.3,l[3]);s.add(q);o.loot.push(q)});
   return E3.scenes[name]=o;
 }
 // A body: torso and head together, plus four limbs that swing from shoulder and hip
@@ -245,21 +237,9 @@ const HIP=.72,ARMY=1.24;
 function rig(meshes){const T=THREE,g=new T.Group(),inner=new T.Group();g.add(inner);const [core,al,ar,ll,lr]=meshes;inner.add(core);
   const piv=(m,x,y,drop)=>{const q=new T.Group();q.position.set(x,y,0);m.position.y=-drop;q.add(m);inner.add(q);return q};
   g.userData={inner,al:piv(al,-.32,ARMY,.24),ar:piv(ar,.32,ARMY,.24),ll:piv(ll,-.125,HIP,.36),lr:piv(lr,.125,HIP,.36)};return g}
-const COATS=['#22253a','#5b1f3a','#1f4a44','#4a3520'];
-function guest(k){
-  const T=THREE,L=limbs(),coat=COATS[k%4],skin=SKIN[(k>>2)%4],hair=HAIR[(k*5+1)%6],mat=E3.gmat||(E3.gmat=new T.MeshLambertMaterial({vertexColors:true})),key='g'+k%4+(k>>2)%4+(k*5+1)%6,c=E3.gc||(E3.gc={});
-  if(!c[key]){const eye=x=>({geo:new T.SphereGeometry(.028,8,6),m:shift(x,1.56,.19),c:'#17151f'});
-    c[key]={core:mergeGeo([{geo:L.torso,m:shift(0,.98,0),c:coat},{geo:new T.BoxGeometry(.17,.4,.05),m:shift(0,1.08,.215),c:'#ffffff'},{geo:new T.BoxGeometry(.13,.06,.05),m:shift(0,1.24,.235),c:'#d62246'},{geo:L.head,m:shift(0,1.53,0),c:skin},{geo:new T.SphereGeometry(.225,16,9,0,6.29,0,1.35),m:shift(0,1.55,-.02,-.28),c:hair},eye(-.075),eye(.075)]),
-      arm:mergeGeo([{geo:L.arm,c:coat},{geo:new T.SphereGeometry(.085,10,8),m:shift(0,-.27,0),c:skin}]),leg:mergeGeo([{geo:L.leg,c:'#15161f'},{geo:new T.BoxGeometry(.17,.1,.3),m:shift(0,-.32,.05),c:'#0a0a0f'}])}}
-  const q=c[key];return rig([new T.Mesh(q.core,mat),new T.Mesh(q.arm,mat),new T.Mesh(q.arm,mat),new T.Mesh(q.leg,mat),new T.Mesh(q.leg,mat)]);
-}
-function cop(){
-  const T=THREE,L=limbs(),mat=E3.gmat||(E3.gmat=new T.MeshLambertMaterial({vertexColors:true})),eye=x=>({geo:new T.SphereGeometry(.028,8,6),m:shift(x,1.56,.19),c:'#17151f'}),blue='#2f6bff';
-  const core=mergeGeo([{geo:L.torso,m:shift(0,.98,0),c:blue},{geo:new T.CylinderGeometry(.24,.24,.07,16),m:shift(0,.8,0),c:'#111'},{geo:new T.OctahedronGeometry(.06),m:shift(.1,1.16,.21),c:'#ffd23f'},{geo:L.head,m:shift(0,1.53,0),c:'#e8b48a'},{geo:new T.CylinderGeometry(.27,.22,.13,18),m:shift(0,1.74,0),c:'#1b3fa8'},{geo:new T.CylinderGeometry(.24,.24,.025,18),m:shift(0,1.67,.09),c:'#0a0a0f'},{geo:new T.OctahedronGeometry(.045),m:shift(0,1.74,.25),c:'#ffd23f'},eye(-.075),eye(.075)]);
-  const arm=mergeGeo([{geo:L.arm,c:blue},{geo:new T.SphereGeometry(.085,10,8),m:shift(0,-.27,0),c:'#e8b48a'}]),leg=mergeGeo([{geo:L.leg,c:'#16306e'},{geo:new T.BoxGeometry(.17,.1,.3),m:shift(0,-.32,.05),c:'#0a0a0f'}]);
-  return rig([core,arm,arm,leg,leg].map(q=>new T.Mesh(q,mat)));
-}
-const person3=i=>i===COP?cop():guest(i);
+const person3=i=>staff(i,i===COP);
+/** Lights a person by where they're standing. */
+const lightUp=(o,b,x,z)=>o.glow&&o.glow(x,z,b.userData.mat.color);
 function painted(id){ // a blank white body whose skin is a picture you can draw on
   const T=THREE,L=limbs(),e=document.createElement('canvas');e.width=TILE*3;e.height=TILE*2;const c=e.getContext('2d');c.fillStyle='#ffffff';c.fillRect(0,0,e.width,e.height);
   const tx=new T.CanvasTexture(e);tx.colorSpace=T.SRGBColorSpace;const mat=new T.MeshLambertMaterial({map:tx});
@@ -290,6 +270,7 @@ function animate(b,a,t,pose=0){
   const u=b.userData,f=a===3?13:8.2,s=a===1||a===3?Math.sin(t*f)*(a===3?.95:.55):0;
   u.inner.position.set(0,a===1||a===3?Math.abs(Math.sin(t*f))*.04:0,0);u.inner.rotation.set(0,0,0);
   [u.al,u.ar,u.ll,u.lr].forEach(p=>p.rotation.set(0,0,0));u.al.rotation.set(-s,0,-.1);u.ar.rotation.set(s,0,.1);u.ll.rotation.x=s;u.lr.rotation.x=-s;
+  if(u.goof){const w=a===1||a===3?Math.sin(t*f)*(a===3?.1:.065):0;u.inner.rotation.z=w;u.inner.scale.y=u.inner.scale.x*(1+(s?Math.abs(w)*.35:Math.sin(t*2.1)*.008));u.al.rotation.z=-.16;u.ar.rotation.z=.16}
   if(a===2){u.inner.rotation.x=.42;u.al.rotation.x=u.ar.rotation.x=-1.15}
   if(a===5){u.al.rotation.z=-2.7;u.ar.rotation.z=2.7}
   if(pose===1){u.al.rotation.z=-1.75;u.ar.rotation.z=1.75;u.ll.rotation.z=-.42;u.lr.rotation.z=.42;u.inner.position.y=-.06}
@@ -303,8 +284,8 @@ function place3(b,h,a,t){
 }
 const bodyMid=h=>h.m==='c'?TOP-.27:(h.y||0)+(h.pose>1?.45:.95);
 function renderer3(isTv){
-  if(!E3.r){const cv=document.createElement('canvas');cv.id='gl';document.body.prepend(cv);E3.r=new THREE.WebGLRenderer({canvas:cv,antialias:!isTv,powerPreference:'high-performance'});E3.cam=new THREE.PerspectiveCamera(65,1,.06,80);E3.tv=isTv}
-  const cv=E3.r.domElement,w=innerWidth,h=innerHeight;if(E3.w!==w||E3.h!==h){E3.w=w;E3.h=h;E3.r.setPixelRatio(isTv?(E3.lite||1)*Math.min(1,900/w):Math.min(2,devicePixelRatio));E3.r.setSize(w,h);E3.cam.aspect=w/h;E3.cam.updateProjectionMatrix()}
+  if(!E3.r){const cv=document.createElement('canvas');cv.id='gl';document.body.prepend(cv);E3.r=new THREE.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance'});E3.cam=new THREE.PerspectiveCamera(65,1,.06,80);E3.tv=isTv}
+  const cv=E3.r.domElement,w=innerWidth,h=innerHeight;if(E3.w!==w||E3.h!==h){E3.w=w;E3.h=h;E3.r.setPixelRatio(isTv?(E3.lite||1)*Math.min(1,1280/w):Math.min(2,devicePixelRatio));E3.r.setSize(w,h);E3.cam.aspect=w/h;E3.cam.updateProjectionMatrix()}
   cv.style.display='block';return E3.r;
 }
 const hide3=()=>{if(E3.r)E3.r.domElement.style.display='none'};
@@ -323,12 +304,16 @@ function tv3(g,force){
   if(E3.dead)return;
   try{renderer3(true)}catch(e){E3.dead=true;const x=document.querySelector('.view3');if(x)x.innerHTML='<p class="msg" style="padding-top:35vh">This TV can’t show 3D, but the game still works on your phones.</p>';return}
   // if this TV is struggling, draw fewer pixels
-  E3.slow=(E3.slow||33)*.97+dt*1000*.03;if(E3.slow>75&&!E3.lite){E3.lite=.55;E3.w=0}
+  E3.slow=(E3.slow||33)*.97+dt*1000*.03;if(E3.slow>52&&(E3.lite||1)>.4){E3.lite=(E3.lite||1)*.72;E3.slow=33;E3.w=0}
   const r=renderer3(true),o=scene3(GAMES[g.game].three),t=now/1000,cam=E3.cam,keep=new Set();
   if(g.game==='under'){
-    g.e.forEach((e,i)=>{const k='g'+i;keep.add(k);const b=bodyFor(o,k,()=>person3(i));b.position.set(e.x,0,e.z);b.rotation.y=e.yaw;animate(b,e.a,t+i*.7)});
+    g.e.forEach((e,i)=>{const k='g'+i;keep.add(k);const b=bodyFor(o,k,()=>person3(i));b.position.set(e.x,0,e.z);b.rotation.y=e.yaw;animate(b,e.a,t+i*.7);lightUp(o,b,e.x,e.z)});
     o.loot.forEach((l,i)=>{l.visible=!(g.items[i]>NOW());l.rotation.y=t});
-    const shot=Math.floor(t/9)%4,c=[[-14,-9],[14,9],[14,-9],[-14,9]][shot];cam.fov=62;cam.updateProjectionMatrix();cam.position.set(c[0],2.8,c[1]);cam.lookAt(-c[0]*.15+Math.sin(t*.35)*6,.4,-c[1]*.2);
+    // the TV is the security room: one camera at a time, and a close-up of each thief at the end
+    const out=g.phase==='show'?hiders(g):[],who=out.length?out[Math.floor(t/4)%out.length]:null,cams=[[6,-14.4,0],[1,-4.5,-9.4],[4,4.5,9.3],[0,-5.4,-2.1],[6,14.4,.9],[2,14.4,-2.1],[3,-6.5,2.1],[5,5.5,2.1]],cm=cams[Math.floor(t/7)%8],q=ROOMS3[cm[0]];cam.near=.06;let tag;
+    if(who){const e=g.e[who.ent],a=e.yaw+Math.sin(t*.5)*.35,c=new THREE.Vector3(e.x,1.3,e.z),dir=new THREE.Vector3(Math.sin(a),.08,Math.cos(a)).normalize(),w=new THREE.Raycaster(c,dir,0,2.3).intersectObjects(o.world,false)[0],d=w?Math.max(.95,w.distance-.1):2.1;cam.fov=50;cam.position.copy(c).addScaledVector(dir,d);cam.lookAt(c);g.e.forEach((q,i)=>{o.bodies['g'+i].visible=i===who.ent||Math.hypot(q.x-cam.position.x,q.z-cam.position.z)>1});tag=(who.caught?'Busted: ':'Got away: ')+who.name}
+    else{g.e.forEach((q,i)=>{o.bodies['g'+i].visible=true});cam.fov=64;cam.position.set(cm[1],2.55,cm[2]);const pan=Math.sin(t*.4);cam.lookAt((q[1]+q[3])/2+(cm[0]===6?0:pan*1.6),.7,(q[2]+q[4])/2+(cm[0]===6?pan*.5:0));tag=`Camera ${Math.floor(t/7)%8+1}: ${q[0]}`}
+    cam.updateProjectionMatrix();const te=document.getElementById('cam3');if(te&&te.textContent!==tag)te.textContent=tag;
   }else{
     const show=g.phase==='show',hs=hiders(g);
     if(g.phase!=='paint')hs.forEach(p=>{const k=p.id+g.rid;keep.add(k);const b=bodyFor(o,k,()=>{const q=painted(p.id);wear(q,p.skin);return q});place3(b,p.found!==null&&!show?{...p.h,pose:0}:p.h,p.found!==null&&!show?5:0,t)});
@@ -372,7 +357,7 @@ const hint3=t=>{const e=document.getElementById('hint3');if(e&&e.textContent!==t
 function patch3(){
   const v=P3.v,$=i=>document.getElementById(i);if(!v)return;
   if($('cash3'))$('cash3').textContent=v.boss?v.tries+(v.tries===1?' try':' tries'):'$'+v.cash;
-  if($('news3'))$('news3').textContent=v.caught?'You’re under arrest!':v.stun>0?'Wrong guest! Apologizing...':v.toast||'';
+  if($('news3'))$('news3').textContent=v.caught?'You’re under arrest!':v.stun>0?'Wrong person! Apologizing...':v.toast||'';
   if($('shots3'))$('shots3').textContent=v.shots;
   if($('tools3')){const p=P3.mode==='paint';$('tools3').hidden=!p;const m=$('mode3');if(m)m.textContent=p?'Unlock and walk':'Lock spot and paint';const s=document.querySelector('[data-s3]');if(s)s.hidden=p;document.body.classList.toggle('painting',p);const h=$('pal3'),ph=(P3.sw||[]).map(c=>`<button data-c3="${c}" class="${c===P3.ink?'on':''}" style="background:${c}" aria-label="Color ${c}"></button>`).join('');if(h&&P3.palWas!==ph+v.n){P3.palWas=ph+v.n;h.innerHTML=ph}const z=$('dot3');if(z){const w=Math.max(4,Math.min(34,P3.size*.34));z.style.cssText=`width:${w}px;height:${w}px;background:${P3.ink}`}const br=$('brush3');if(br&&document.activeElement!==br)br.value=P3.size;const zo=$('zoom3');if(zo&&document.activeElement!==zo)zo.value=-P3.zoom;const vw=$('view3b');if(vw){vw.textContent=P3.tool==='view'?'Back to paint':'Move view';vw.classList.toggle('on',P3.tool==='view')}const tr=$('trace3');if(tr)tr.classList.toggle('on',!!P3.trace);const un=$('undo3');if(un)un.classList.toggle('dim',!P3.undo.length);const q=$('pose3');if(q)q.textContent=['Standing','Star','Ball','Lying'][P3.pose];const k=$('pick3');if(k)k.classList.toggle('on',!!P3.pick)}
 }
@@ -415,7 +400,7 @@ function press3(k){
   if(k==='shoot'&&v.shots>0&&!(P3.cool>Date.now())){P3.cool=Date.now()+500;const o=scene3('house'),ray=new THREE.Raycaster();ray.setFromCamera(new THREE.Vector2(0,0),E3.cam);const targets=[];v.hid.forEach(h=>{const b=o.bodies[h.id+v.rid];if(b&&h.found===null)targets.push(...b.userData.meshes)});
     const a=ray.intersectObjects(targets,false)[0],w=ray.intersectObjects(o.world,false)[0];
     if(a&&(!w||a.distance<w.distance+.05))P3.send({t:'hit',id2:a.object.userData.id});else{P3.send({t:'miss'});if(w){const s=new THREE.Mesh(new THREE.CircleGeometry(.14,14),new THREE.MeshBasicMaterial({color:'#e0263c'}));s.position.copy(w.point).addScaledVector(w.face.normal,.012);s.lookAt(s.position.clone().add(w.face.normal));o.s.add(s);setTimeout(()=>o.s.remove(s),20000)}}P3.kick=1}
-  if(k==='bust'&&P3.mark!==null&&P3.mark!==undefined){P3.send({t:'bust',k:P3.mark})}
+  if(k==='bust'&&P3.mark!==null&&P3.mark!==undefined){P3.send({t:'bust',k:P3.mark});P3.kick=1}
   patch3();
 }
 /** Grabs the nearest wall or tall thing. Push up to climb, and keep going to get onto the ceiling. */
@@ -459,7 +444,7 @@ const lift3=e=>{const q=touch3[e.pointerId];delete touch3[e.pointerId];if(!q)ret
 addEventListener('pointerup',lift3);addEventListener('pointercancel',lift3);
 function loop3(now){
   if(!P3.on||!P3.v)return;requestAnimationFrame(loop3);
-  const v=P3.v,dt=Math.min(.1,(now-P3.last)/1000);P3.last=now;const t=now/1000,camo=v.game==='camo',map=camo?'house':'gallery',o=scene3(map),r=renderer3(false),cam=E3.cam,keep=new Set(),seeker=camo&&v.boss;
+  const v=P3.v,dt=Math.min(.1,(now-P3.last)/1000);P3.last=now;const t=now/1000,camo=v.game==='camo',map=camo?'house':'office',o=scene3(map),r=renderer3(false),cam=E3.cam,keep=new Set(),seeker=camo&&v.boss;
   const frozen=camo?(v.phase!=='paint'&&!seeker)||v.phase==='show'||P3.mode==='paint':v.phase!=='run'||v.caught||P3.stunned>Date.now();
   let sx=frozen||P3.stealing?0:P3.sx||0,sy=frozen||P3.stealing?0:P3.sy||0;const push=Math.hypot(sx,sy);
   if(camo){if(!frozen)walk3(dt,sx,sy,push,seeker?3.1:3.3);else P3.a=0;const jb=document.querySelector('[data-b3=climb]');if(jb){const x=P3.m==='c'?'Drop':P3.m==='w'?'Let go':'Climb';if(jb.textContent!==x)jb.textContent=x}}
@@ -483,22 +468,26 @@ function loop3(now){
   }else{
     const s=NET.snap;P3.mark=null;let best=9;
     if(s)s.e.forEach((q,i)=>{const k='g'+i;keep.add(k);const b=bodyFor(o,k,()=>{const n=person3(i);n.position.set(q[0]/100,0,q[1]/100);return n});
-      if(i===v.ent&&v.phase==='run'){b.position.set(P3.x,0,P3.z);b.rotation.y=P3.face;animate(b,P3.a,t);return}
-      const k2=1-Math.exp(-dt*9),far=Math.hypot(q[0]/100-b.position.x,q[1]/100-b.position.z)>3;b.position.x+=(q[0]/100-b.position.x)*(far?1:k2);b.position.z+=(q[1]/100-b.position.z)*(far?1:k2);b.rotation.y=turnTo(b.rotation.y,q[2]/100,k2);animate(b,q[3],t+i*.7);
-      const dx=b.position.x-P3.x,dz=b.position.z-P3.z,d=Math.hypot(dx,dz);if(v.boss&&d<2.9&&q[3]!==5&&i!==COP){const front=(-Math.sin(P3.yaw)*dx-Math.cos(P3.yaw)*dz)/d;const score=d*.45-front*3;if(front>.7&&score<best){best=score;P3.mark=i}}});
+      if(i===v.ent&&v.phase==='run'){b.position.set(P3.x,0,P3.z);b.rotation.y=P3.face;animate(b,P3.a,t);b.visible=!v.boss;lightUp(o,b,P3.x,P3.z);return}b.visible=true;
+      const k2=1-Math.exp(-dt*9),far=Math.hypot(q[0]/100-b.position.x,q[1]/100-b.position.z)>3;b.position.x+=(q[0]/100-b.position.x)*(far?1:k2);b.position.z+=(q[1]/100-b.position.z)*(far?1:k2);b.rotation.y=turnTo(b.rotation.y,q[2]/100,k2);animate(b,q[3],t+i*.7);lightUp(o,b,b.position.x,b.position.z);
+      const dx=b.position.x-P3.x,dz=b.position.z-P3.z,d=Math.hypot(dx,dz);if(v.boss&&d<2.9&&q[3]!==5&&i!==COP){const front=(-Math.sin(P3.yaw)*dx-Math.cos(P3.yaw)*dz)/d;const score=d*.45-front*3;if(front>.86&&score<best){best=score;P3.mark=i}}});
     if(!o.ring){o.ring=new THREE.Mesh(new THREE.TorusGeometry(.42,.05,8,28),new THREE.MeshBasicMaterial({color:'#ff3b4e'}));o.ring.rotation.x=Math.PI/2;o.s.add(o.ring)}
-    const mk=P3.mark!==null&&v.phase==='run'?o.bodies['g'+P3.mark]:null;o.ring.visible=!!mk;if(mk)o.ring.position.set(mk.position.x,.06,mk.position.z);
+    const mk=P3.mark!==null&&v.phase==='run'?o.bodies['g'+P3.mark]:null;o.ring.visible=!!mk&&!v.boss;if(mk)o.ring.position.set(mk.position.x,.06,mk.position.z);const cr=document.getElementById('aim3');if(cr)cr.classList.toggle('on',!!mk);
+    if(!o.hand){o.hand=cuffHand();o.s.add(o.hand)}o.hand.visible=v.boss&&v.phase==='run';
     const bb=document.querySelector('[data-b3=bust]');if(bb)bb.classList.toggle('dim',!mk);
     o.loot.forEach((l,i)=>{l.visible=v.items[i]!=='1';l.rotation.y=t});
     // a red beam marks a fresh theft, but only for the detective
-    if(!o.beam){o.beam=new THREE.Mesh(new THREE.CylinderGeometry(.55,.55,3,20,1,true),new THREE.MeshBasicMaterial({color:'#ff2e4d',transparent:true,opacity:.4,side:THREE.DoubleSide,depthWrite:false}));o.s.add(o.beam)}
+    if(!o.beam){o.beam=new THREE.Mesh(new THREE.CylinderGeometry(.55,.55,3,20,1,true),new THREE.MeshBasicMaterial({color:'#ff2e4d',transparent:true,opacity:.26,side:THREE.DoubleSide,depthWrite:false,depthTest:false}));o.beam.renderOrder=5;o.s.add(o.beam)}
     if(P3.hadGen!==v.gen){P3.hadGen=v.gen;P3.had=v.items;P3.beamAt=0}for(let i=0;i<LOOT.length;i++)if(v.items[i]==='1'&&P3.had[i]!=='1'){P3.beamK=i;P3.beamAt=now}P3.had=v.items;
     o.beam.visible=!!(v.boss&&v.phase==='run'&&P3.beamAt&&now-P3.beamAt<5000);if(o.beam.visible)o.beam.position.set(LOOT[P3.beamK][2],1.5,LOOT[P3.beamK][3]);
     if(v.phase==='brief'&&v.at&&s){const q=s.e[v.ent];P3.x=q[0]/100;P3.z=q[1]/100;P3.face=q[2]/100}
   }
   prune(o,keep);
   // camera
-  if(seeker&&v.phase==='seek'){cam.near=.06;P3.kick=Math.max(0,(P3.kick||0)-dt*6);cam.position.set(P3.x,P3.y+(P3.y>1.28?.9:1.55),P3.z);aimCam(P3.yaw,P3.pitch+(P3.kick||0)*.04)}
+  if(!camo&&v.boss&&v.phase==='run'){ // the detective sees through their own eyes
+    P3.kick=Math.max(0,(P3.kick||0)-dt*3.2);const w=P3.a?Math.sin(t*8.2):0,k=Math.sin((P3.kick||0)*Math.PI),h=o.hand;cam.near=.03;cam.position.set(P3.x,1.56+Math.abs(w)*.025,P3.z);aimCam(P3.yaw,P3.pitch);
+    const tallScreen=innerHeight>innerWidth;h.scale.setScalar(tallScreen?.25:.32);h.quaternion.copy(cam.quaternion);h.position.set((tallScreen?.062:.15)-k*.045+w*.003,(tallScreen?-.05:-.085)+k*.045+Math.abs(w)*.004,-.2-k*.07).applyQuaternion(cam.quaternion).add(cam.position);lightUp(o,h,P3.x,P3.z);
+  }else if(seeker&&v.phase==='seek'){cam.near=.06;P3.kick=Math.max(0,(P3.kick||0)-dt*6);cam.position.set(P3.x,P3.y+(P3.y>1.28?.9:1.55),P3.z);aimCam(P3.yaw,P3.pitch+(P3.kick||0)*.04)}
   else{
     let cx=P3.x,cz=P3.z,me=camo?P3:{y:0,pose:0,m:'g'};if(camo&&v.phase==='show'&&v.boss&&v.hid[0]){me=v.hid[0];cx=me.x;cz=me.z}
     const paint=camo&&P3.mode==='paint'&&v.phase==='paint',low=me.pose>1;
@@ -525,8 +514,8 @@ function phone3d(v,local,{btn,wait,next,over}){
       seek:()=>v.boss?`<i class="cross"></i><div class="hud"><p class="pill3"><b data-until="${local.until}"></b> sec</p><p class="pill3"><b id="shots3"></b> shots</p></div><div class="ctl">${stick}<div class="col3">${b3('shoot','Tag','class="stop round3"')}${b3('jump','Jump','class="alt"')}</div></div>`:v.found!==null?`<div class="hud"><p class="tip3">Found after ${v.found} seconds!</p></div>`:`<div class="hud"><p class="pill3"><b data-until="${local.until}"></b> sec</p><p class="tip3">Hold still. Drag to look around for the seeker.</p></div>`,
       show:()=>`<div class="hud"><p class="tip3">${v.boss?`${v.hid.filter(h=>h.found!==null).length} of ${v.hid.length} found`:v.found===null?`Never found! +${v.got} seconds`:`Found in ${v.found} seconds`}</p></div><div class="ctl">${next(v.last?'See the winner':'Next round')}</div>`,over},
     under:{
-      brief:()=>`<div class="hud"><p class="tip3 role3"><b>${v.boss?'You’re the detective':'You’re the thief'}</b><br>${v.boss?`${v.many>1?v.many+' of these guests are thieves':'One of these guests is a thief'}. Walk around, watch for anyone acting strange, and arrest them.`:'This is you. Walk around and steal from the cases, but act like a normal guest. Guests stroll, stop and look at things. They never run.'}</p></div><div class="ctl">${v.yes?wait('Waiting for the others'):btn('ready','I’m ready')}</div>`,
-      run:()=>`<div class="hud"><p class="pill3"><b data-until="${local.until}"></b> sec</p><p class="pill3" id="cash3"></p><p class="tip3" id="news3"></p></div><div class="ctl">${stick}<div class="col3">${v.boss?b3('bust','Arrest','class="stop round3"'):b3('run','Run','class="alt"')+b3('steal','Steal','class="charge"')}</div></div>`,
+      brief:()=>`<div class="hud"><p class="tip3 role3"><b>${v.boss?'You’re the detective':'You’re the thief'}</b><br>${v.boss?`${v.many>1?v.many+' of these coworkers are thieves':'One of these coworkers is a thief'}. Walk around, watch for anyone acting strange, and arrest them.`:'This is you. Walk around and steal things, but act normal. Coworkers stroll, stop and look at things. They never run.'}</p></div><div class="ctl">${v.yes?wait('Waiting for the others'):btn('ready','I’m ready')}</div>`,
+      run:()=>`${v.boss?'<i class="cross slim" id="aim3"></i>':''}<div class="hud"><p class="pill3"><b data-until="${local.until}"></b> sec</p><p class="pill3" id="cash3"></p><p class="tip3" id="news3"></p></div><div class="ctl">${stick}<div class="col3">${v.boss?b3('bust','Arrest','class="stop round3"'):b3('run','Run','class="alt"')+b3('steal','Steal','class="charge"')}</div></div>`,
       show:()=>`<h2>${v.boss?(v.got?'Case closed':'They got away'):v.caught?'Busted!':v.cash?'Clean getaway':'You got away with nothing'}</h2><p>${v.boss?`+$${v.got}`:v.caught?`You lost $${v.cash}`:`+$${v.got}`}</p><p class="soft">Your total: $${v.score}</p>${next(v.last?'See the winner':'Trade roles')}`,over}
   };
 }

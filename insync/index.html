@@ -169,6 +169,7 @@ body[data-g=wall]{--bg:#1f2a44;--deep:#121a2e;--mid:#3a4a73;--soft:#c7d2ee}
 body[data-g=camo]{--bg:#7a2348;--deep:#4a1029;--mid:#a83f6b;--soft:#ffd6e4}body[data-g=under]{--bg:#1c1430;--deep:#110b20;--mid:#43346b;--soft:#cfc4ea}
 .tv.tv3d{padding:0;display:block;position:relative}.tv3d .top{position:absolute;inset:2.500vh 3vw auto;z-index:2;text-shadow:0 .3vh 1vh #000}.tv3d .table{position:absolute;inset:0;display:block}.tv3d .view3{height:100vh}.tv3d .foot{position:absolute;left:3vw;right:3vw;bottom:2vh;max-width:none;background:#0009;border-radius:2vh;padding:0 2.500vw}
 .cross{position:fixed;left:50%;top:50%;width:34px;height:34px;margin:-17px;border:3px solid #fff;border-radius:50%;box-shadow:0 0 0 2px #0008,inset 0 0 0 2px #0008;pointer-events:none}.cross::after{content:"";position:absolute;inset:11px;border-radius:50%;background:#ff3b4e}
+.cross.slim{width:26px;height:26px;margin:-13px;border-width:2px}.cross.slim::after{display:none}.cross.slim.on{border-color:#ff3b4e;border-width:4px}.vig{box-shadow:inset 0 0 22vh 5vh #0009}.cam3{position:absolute;left:3vw;top:9vh;font-size:3.200vh;text-shadow:0 .3vh 1vh #000}.cam3::before{content:"";display:inline-block;width:1.800vh;height:1.800vh;border-radius:50%;background:#ff3b4e;margin-right:1.200vh}
 .toast3{position:absolute;left:50%;top:13vh;transform:translateX(-50%);background:var(--star);color:#111;font-weight:700;font-size:4.600vh;border-radius:2vh;padding:1vh 3vh;white-space:nowrap}.toast3:empty,.tip3:empty{display:none}
 body:not(.in3d) #tools3{display:none}body.in3d{overflow:hidden;overscroll-behavior:none}.in3d .ph{height:100dvh;min-height:0;max-width:none;position:relative;gap:8px;padding-bottom:max(12px,env(safe-area-inset-bottom));touch-action:none}.in3d .bar{text-shadow:0 1px 4px #000}.in3d .ph .mid{justify-content:space-between;min-height:0;gap:8px}.in3d .bar .soft{color:#fff}
 .in3d details{position:absolute;right:16px;top:44px;z-index:3;color:#fff;background:#0008;border-radius:12px;padding:2px 12px;font-size:14px}.in3d details button{padding:8px 12px;min-height:44px}
@@ -181,13 +182,14 @@ body:not(.in3d) #tools3{display:none}body.in3d{overflow:hidden;overscroll-behavi
 </style></head><body><div id="app"><div class="ph"><div class="mid"><h1>In Sync</h1><p class="soft">Loading</p></div></div></div>
 <script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
-<script src="answers.js?v=10"></script>
-<script src="games.js?v=10"></script>
-<script src="content.js?v=10"></script>
-<script src="more.js?v=10"></script>
-<script src="party.js?v=10"></script>
-<script src="house.js?v=10"></script>
-<script src="world3d.js?v=10"></script>
+<script src="answers.js?v=11"></script>
+<script src="games.js?v=11"></script>
+<script src="content.js?v=11"></script>
+<script src="more.js?v=11"></script>
+<script src="party.js?v=11"></script>
+<script src="house.js?v=11"></script>
+<script src="office.js?v=11"></script>
+<script src="world3d.js?v=11"></script>
 <script>
 {
 const app=document.getElementById('app');
