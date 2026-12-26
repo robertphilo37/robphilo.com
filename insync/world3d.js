@@ -19,7 +19,7 @@ function room(x0,z0,x1,z1,wall,floor,doors){ // four papered walls with doorways
 }
 const MAPS={
   house:buildHouse(),
-  office:buildOffice()
+  office:buildOffice(),museum:buildMuseum(),bank:buildBank()
 };
 Object.values(MAPS).forEach(m=>m.solid=m.boxes.filter(b=>b.solid));
 /** Keeps a round body out of walls and furniture. */
@@ -95,28 +95,32 @@ GAMES.camo={
 };
 
 // ---------- Undercover ----------
+// Everyone plays both roles on a map before it changes
+const mapTurn=g=>Math.floor(g.turn/Math.max(1,new Set(g.turns).size))%g.order.length;
+const mapFor=g=>{if(!g.order)g.order=shuffle(Object.keys(PLACES));g.map=g.order[mapTurn(g)];return MAPS[g.map]};
 // One detective, everyone else is a thief hiding among the guests. Trade roles every round.
 const GUESTS=26,HEIST_MS=120000,STROLL=1.45,DASH=3.1,PATROL=2.3,REWARD3=500,COP=GUESTS;
 GAMES.under={
-  name:'Undercover 3D',min:2,blurb:'A thief, a detective, 26 coworkers',staged:true,three:'office',
-  begin(g){inn(g).forEach(p=>p.score=0);turnsFor(g,perPlayer(g,2,1,1));nextTurn(g,g=>this.round(g))},
+  name:'Undercover 3D',min:2,blurb:'A thief, a detective, 26 suspects',staged:true,three:g=>g.map||'office',
+  begin(g){inn(g).forEach(p=>p.score=0);g.order=null;turnsFor(g,perPlayer(g,2,1,1));nextTurn(g,g=>this.round(g))},
   round(g){
-    g.e=Array.from({length:GUESTS},()=>{const [x,z]=freeSpot('office');return {x,z,yaw:Math.random()*6.28,a:0,wait:Math.random()*4,path:[]}});g.e.push({x:0,z:0,yaw:0,a:0,wait:0,path:[]});
-    g.items=LOOT.map(()=>0);g.toast='';g.tries=hiders(g).length+2;const o=shuffle(Array.from({length:GUESTS},(_,i)=>i));
+    const M=mapFor(g),k=g.map;g.e=Array.from({length:GUESTS},()=>{const [x,z]=freeSpot(k);return {x,z,yaw:Math.random()*6.28,a:0,wait:Math.random()*4,path:[]}});g.e.push({x:M.start[0],z:M.start[1],yaw:0,a:0,wait:0,path:[]});
+    g.items=M.loot.map(()=>0);g.toast='';g.tries=hiders(g).length+2;const o=shuffle(Array.from({length:GUESTS},(_,i)=>i));
     inn(g).forEach((p,i)=>{p.ent=p===boss(g)?COP:o[i];p.gen=rnd(1e6);p.cash=0;p.stun=0;p.caught=false;p.got=0});go(g,'brief');
   },
   say(g,t){g.toast=t;g.toastAt=NOW()},
   act(g,p,m){
     const b=boss(g)===p;
+    if(g.phase==='brief'&&m.t==='map'&&m.n===g.n){const i=mapTurn(g);g.order.push(...g.order.splice(i,1));this.round(g);return 'play'}
     if(g.phase==='brief'&&m.t==='ready'){p.yes=true;return 'tick'}
     if(g.phase==='show'&&m.t==='next'&&m.n===g.n){nextTurn(g,g=>this.round(g));return g.phase==='over'?'win':'tick'}
-    if(g.phase!=='run'||p.caught||NOW()<p.stun)return;const e=g.e[p.ent];
-    if(m.t==='p3'){if(m.gen!==p.gen||![m.x,m.z,m.yaw].every(Number.isFinite))return;const [x,z]=bump('office',m.x,m.z,.25);Object.assign(e,{x,z,yaw:m.yaw,a:[0,1,2,3].includes(m.a)?m.a:0});return}
-    if(!b&&m.t==='steal'){const l=LOOT[m.k];if(!l||g.items[m.k]>NOW()||Math.hypot(e.x-l[2],e.z-l[3])>2.2)return;p.cash+=l[1];g.items[m.k]=NOW()+25000;this.say(g,`${l[0]} stolen from the ${ROOMS3[roomAt(l[2],l[3])][0].toLowerCase()}!`);return 'good'}
+    if(g.phase!=='run'||p.caught||NOW()<p.stun)return;const e=g.e[p.ent],M=MAPS[g.map];
+    if(m.t==='p3'){if(m.gen!==p.gen||![m.x,m.z,m.yaw].every(Number.isFinite))return;const [x,z]=bump(g.map,m.x,m.z,.25);Object.assign(e,{x,z,yaw:m.yaw,a:[0,1,2,3].includes(m.a)?m.a:0});return}
+    if(!b&&m.t==='steal'){const l=M.loot[m.k];if(!l||g.items[m.k]>NOW()||Math.hypot(e.x-l[2],e.z-l[3])>2.2)return;p.cash+=l[1];g.items[m.k]=NOW()+25000;this.say(g,`${l[0]} stolen from the ${M.rooms[roomAt(M.rooms,l[2],l[3])][0].replace(/^[A-Z](?=[a-z])/,c=>c.toLowerCase()).replace('egypt','Egypt')}!`);return 'good'}
     if(b&&m.t==='bust'){const t=g.e[m.k];if(!t||m.k===COP||t.a===5||g.tries<1||Math.hypot(e.x-t.x,e.z-t.z)>4)return;
       const v=hiders(g).find(q=>q.ent===m.k&&!q.caught);t.a=5;
       if(v){v.caught=true;this.say(g,`Got ${v.name}! The loot is recovered`);if(hiders(g).every(q=>q.caught))this.end(g);return 'win'}
-      t.free=NOW()+3500;g.tries--;p.stun=NOW()+2500;this.say(g,'That was just a coworker!');if(g.tries<1)this.end(g);return 'bad'}
+      t.free=NOW()+3500;g.tries--;p.stun=NOW()+2500;this.say(g,`That was just a ${M.crowd}!`);if(g.tries<1)this.end(g);return 'bad'}
   },
   end(g){const b=boss(g),h=hiders(g);h.forEach(p=>{p.got=p.caught?0:p.cash;p.score+=p.got});if(b){b.got=h.filter(p=>p.caught).length*REWARD3;b.score+=b.got}go(g,'show')},
   skip(g){if(g.phase==='brief')this.start(g);else if(g.phase==='run')this.end(g)},
@@ -128,29 +132,29 @@ GAMES.under={
     if(g.phase==='run'){if(NOW()>g.until){this.end(g);return 'bad'}const u=g.items.map(t=>t>NOW()?1:0).join('');if(u!==g.seen){g.seen=u;return 'tick'}}
   },
   move(g,dt){
-    const mine={};inn(g).forEach(p=>mine[p.ent]=p);
+    const map=g.map||'office',LOOT=MAPS[map].loot,mine={};inn(g).forEach(p=>mine[p.ent]=p);
     g.e.forEach((e,i)=>{
       const p=mine[i];if(i===COP||g.phase==='show')return;
       if(p&&g.phase==='run')return;
       if(e.free){if(NOW()<e.free)return;e.free=0;e.a=0}
       if(e.wait>0){e.wait-=dt;if(e.look!==undefined)e.yaw=turnTo(e.yaw,e.look,Math.min(1,dt*4));if(e.bend>0){e.bend-=dt;e.a=2}else e.a=0;return}
       if(!e.path.length){ // pick somewhere to go: often a display case, like a thief would
-        if(Math.random()<.65){const l=pick(LOOT),a=Math.random()*6.28;const [x,z]=bump('office',l[2]+Math.cos(a)*1.05,l[3]+Math.sin(a)*1.05,.36);e.path=route('office',e.x,e.z,x,z);e.goal=l}
-        else{const [x,z]=freeSpot('office');e.path=route('office',e.x,e.z,x,z);e.goal=null}
+        if(Math.random()<.65){const l=pick(LOOT),a=Math.random()*6.28;const [x,z]=bump(map,l[2]+Math.cos(a)*1.05,l[3]+Math.sin(a)*1.05,.36);e.path=route(map,e.x,e.z,x,z);e.goal=l}
+        else{const [x,z]=freeSpot(map);e.path=route(map,e.x,e.z,x,z);e.goal=null}
         if(!e.path.length)e.wait=1;return}
       const [tx,tz]=e.path[0],dx=tx-e.x,dz=tz-e.z,d=Math.hypot(dx,dz);
       if(d<.12){e.path.shift();if(!e.path.length||Math.random()<.06){e.wait=.7+Math.random()*4;e.look=undefined;e.bend=0;if(!e.path.length&&e.goal){e.look=Math.atan2(e.goal[2]-e.x,e.goal[3]-e.z);if(Math.random()<.45){e.bend=1.6;e.wait=Math.max(e.wait,2.2)}}}return}
       const s=Math.min(d,STROLL*dt);e.x+=dx/d*s;e.z+=dz/d*s;e.yaw=turnTo(e.yaw,Math.atan2(dx,dz),Math.min(1,dt*7));e.a=1;
     });
   },
-  view(g,p){const b=boss(g)===p,at=g.e&&g.e[p.ent];return {boss:b,who:(boss(g)||{}).name,rid:0,ent:p.ent,gen:p.gen,cash:p.cash,tries:g.tries,caught:p.caught,many:hiders(g).length,stun:Math.max(0,(p.stun||0)-NOW()),items:(g.items||[]).map(t=>t>NOW()?1:0).join(''),at:at?[r2(at.x),r2(at.z),r2(at.yaw)]:null,yes:p.yes,left:(g.until||0)-NOW(),toast:NOW()-(g.toastAt||0)<3500?g.toast:'',got:p.got,score:p.score,
+  view(g,p){const b=boss(g)===p,at=g.e&&g.e[p.ent];return {boss:b,who:(boss(g)||{}).name,rid:0,map:g.map||'office',ent:p.ent,gen:p.gen,cash:p.cash,tries:g.tries,caught:p.caught,many:hiders(g).length,stun:Math.max(0,(p.stun||0)-NOW()),items:(g.items||[]).map(t=>t>NOW()?1:0).join(''),at:at?[r2(at.x),r2(at.z),r2(at.yaw)]:null,yes:p.yes,left:(g.until||0)-NOW(),toast:NOW()-(g.toastAt||0)<3500?g.toast:'',got:p.got,score:p.score,
     last:g.turn>=g.turns.length-1,rows:g.phase==='over'?ranked(g,'score',q=>'$'+q.score):null,note:g.phase==='over'?winner(g,'score'):''}},
   side:g=>g.phase==='over'?'':`Round ${g.turn+1} of ${g.turns.length}`,seat:()=>'',
   tv(g){
     if(g.phase==='over')return overTv(g,winner(g,'score'),ranked(g,'score',p=>'$'+p.score));
     const b=boss(g),h=hiders(g),names=h.map(p=>esc(p.name)).join(' and '),loot=h.reduce((s,p)=>s+p.cash,0);
     return `<div class="view3 vig"><p class="cam3" id="cam3"></p>${g.phase==='run'?'<p class="toast3" id="toast3"></p>':''}</div><div class="foot">${{
-      brief:`<span><b>${esc(b.name)}</b> is the detective. <b>${names}</b> ${h.length>1?'are thieves':'is the thief'}, somewhere in this office.</span>`,
+      brief:`<span><b>${esc(b.name)}</b> is the detective. <b>${names}</b> ${h.length>1?'are thieves':'is the thief'}, somewhere in this ${MAPS[g.map].place}.</span>`,
       run:`<span>Stolen so far: <b>$${loot}</b></span><b class="t" data-left="${g.until}"></b><span>${esc(b.name)}: <b>${g.tries}</b> wrong ${g.tries===1?'arrest':'arrests'} left</span>`,
       show:`<span>${h.map(p=>p.caught?`${esc(p.name)} was arrested and lost $${p.cash}`:`${esc(p.name)} got away with $${p.cash}`).join('. ')}.${b.got?` ${esc(b.name)} earns $${b.got}.`:''}</span>`}[g.phase]}</div>`;
   },
@@ -219,7 +223,9 @@ function propGeo(q){const T=THREE;let g,c=2*Math.PI*q.r/2,h=(q.h||q.r*3)/2;
   const u=g.attributes.uv;for(let i=0;i<u.count;i++)u.setXY(i,u.getX(i)*Math.max(1,Math.round(c)),u.getY(i)*h);return {geo:g,m:shift(q.x,q.k==='cyl'?q.y+q.h/2:q.y,q.z)}}
 function scene3(name){
   if(E3.scenes[name])return E3.scenes[name];
-  if(name==='office')return E3.scenes[name]=officeScene(MAPS.office);
+  if(PLACES[name]){ // keep one place in memory at a time, so phones and TV sticks don't fill up
+    Object.keys(E3.scenes).forEach(k=>{const o=E3.scenes[k];if(!o.place)return;o.s.traverse(q=>{if(!q.isMesh||q.geometry===E3.blobG)return;q.geometry.dispose();if(q.material.map)q.material.map.dispose();q.material.dispose()});delete E3.scenes[k]});
+    return E3.scenes[name]=officeScene(MAPS[name])}
   const T=THREE,m=MAPS[name],s=new T.Scene(),by={},world=[];s.background=new T.Color(m.sky);
   const plain=[],put=(t,q)=>{if(t[0]==='#')plain.push({...q,c:t});else (by[t]=by[t]||[]).push(q)};
   m.boxes.forEach(b=>b.t&&put(b.t,{geo:boxGeo(b),m:shift(b.x,b.y+b.h/2,b.z)}));(m.shapes||[]).forEach(q=>put(q.t,propGeo(q)));
@@ -305,14 +311,14 @@ function tv3(g,force){
   try{renderer3(true)}catch(e){E3.dead=true;const x=document.querySelector('.view3');if(x)x.innerHTML='<p class="msg" style="padding-top:35vh">This TV can’t show 3D, but the game still works on your phones.</p>';return}
   // if this TV is struggling, draw fewer pixels
   E3.slow=(E3.slow||33)*.97+dt*1000*.03;if(E3.slow>52&&(E3.lite||1)>.4){E3.lite=(E3.lite||1)*.72;E3.slow=33;E3.w=0}
-  const r=renderer3(true),o=scene3(GAMES[g.game].three),t=now/1000,cam=E3.cam,keep=new Set();
+  const r=renderer3(true),kind=GAMES[g.game].three,o=scene3(typeof kind==='function'?kind(g):kind),t=now/1000,cam=E3.cam,keep=new Set();
   if(g.game==='under'){
     g.e.forEach((e,i)=>{const k='g'+i;keep.add(k);const b=bodyFor(o,k,()=>person3(i));b.position.set(e.x,0,e.z);b.rotation.y=e.yaw;animate(b,e.a,t+i*.7);lightUp(o,b,e.x,e.z)});
     o.loot.forEach((l,i)=>{l.visible=!(g.items[i]>NOW());l.rotation.y=t});
     // the TV is the security room: one camera at a time, and a close-up of each thief at the end
-    const out=g.phase==='show'?hiders(g):[],who=out.length?out[Math.floor(t/4)%out.length]:null,cams=[[6,-14.4,0],[1,-4.5,-9.4],[4,4.5,9.3],[0,-5.4,-2.1],[6,14.4,.9],[2,14.4,-2.1],[3,-6.5,2.1],[5,5.5,2.1]],cm=cams[Math.floor(t/7)%8],q=ROOMS3[cm[0]];cam.near=.06;let tag;
+    const out=g.phase==='show'?hiders(g):[],who=out.length?out[Math.floor(t/4)%out.length]:null,M=MAPS[g.map||'office'],nc=M.cams.length,cm=M.cams[Math.floor(t/7)%nc],q=M.rooms[cm[0]],long=(q[3]-q[1])/(q[4]-q[2])>3.2;cam.near=.06;let tag;
     if(who){const e=g.e[who.ent],a=e.yaw+Math.sin(t*.5)*.35,c=new THREE.Vector3(e.x,1.3,e.z),dir=new THREE.Vector3(Math.sin(a),.08,Math.cos(a)).normalize(),w=new THREE.Raycaster(c,dir,0,2.3).intersectObjects(o.world,false)[0],d=w?Math.max(.95,w.distance-.1):2.1;cam.fov=50;cam.position.copy(c).addScaledVector(dir,d);cam.lookAt(c);g.e.forEach((q,i)=>{o.bodies['g'+i].visible=i===who.ent||Math.hypot(q.x-cam.position.x,q.z-cam.position.z)>1});tag=(who.caught?'Busted: ':'Got away: ')+who.name}
-    else{g.e.forEach((q,i)=>{o.bodies['g'+i].visible=true});cam.fov=64;cam.position.set(cm[1],2.55,cm[2]);const pan=Math.sin(t*.4);cam.lookAt((q[1]+q[3])/2+(cm[0]===6?0:pan*1.6),.7,(q[2]+q[4])/2+(cm[0]===6?pan*.5:0));tag=`Camera ${Math.floor(t/7)%8+1}: ${q[0]}`}
+    else{g.e.forEach((q,i)=>{o.bodies['g'+i].visible=true});cam.fov=64;cam.position.set(cm[1],M.H-.45,cm[2]);const pan=Math.sin(t*.4);cam.lookAt((q[1]+q[3])/2+(long?0:pan*1.6),.7,(q[2]+q[4])/2+(long?pan*.5:0));tag=`Camera ${Math.floor(t/7)%nc+1}: ${q[0]}`}
     cam.updateProjectionMatrix();const te=document.getElementById('cam3');if(te&&te.textContent!==tag)te.textContent=tag;
   }else{
     const show=g.phase==='show',hs=hiders(g);
@@ -444,7 +450,7 @@ const lift3=e=>{const q=touch3[e.pointerId];delete touch3[e.pointerId];if(!q)ret
 addEventListener('pointerup',lift3);addEventListener('pointercancel',lift3);
 function loop3(now){
   if(!P3.on||!P3.v)return;requestAnimationFrame(loop3);
-  const v=P3.v,dt=Math.min(.1,(now-P3.last)/1000);P3.last=now;const t=now/1000,camo=v.game==='camo',map=camo?'house':'office',o=scene3(map),r=renderer3(false),cam=E3.cam,keep=new Set(),seeker=camo&&v.boss;
+  const v=P3.v,dt=Math.min(.1,(now-P3.last)/1000);P3.last=now;const t=now/1000,camo=v.game==='camo',map=camo?'house':v.map,LOOT=camo?[]:MAPS[map].loot,o=scene3(map),r=renderer3(false),cam=E3.cam,keep=new Set(),seeker=camo&&v.boss;
   const frozen=camo?(v.phase!=='paint'&&!seeker)||v.phase==='show'||P3.mode==='paint':v.phase!=='run'||v.caught||P3.stunned>Date.now();
   let sx=frozen||P3.stealing?0:P3.sx||0,sy=frozen||P3.stealing?0:P3.sy||0;const push=Math.hypot(sx,sy);
   if(camo){if(!frozen)walk3(dt,sx,sy,push,seeker?3.1:3.3);else P3.a=0;const jb=document.querySelector('[data-b3=climb]');if(jb){const x=P3.m==='c'?'Drop':P3.m==='w'?'Let go':'Climb';if(jb.textContent!==x)jb.textContent=x}}
@@ -514,7 +520,7 @@ function phone3d(v,local,{btn,wait,next,over}){
       seek:()=>v.boss?`<i class="cross"></i><div class="hud"><p class="pill3"><b data-until="${local.until}"></b> sec</p><p class="pill3"><b id="shots3"></b> shots</p></div><div class="ctl">${stick}<div class="col3">${b3('shoot','Tag','class="stop round3"')}${b3('jump','Jump','class="alt"')}</div></div>`:v.found!==null?`<div class="hud"><p class="tip3">Found after ${v.found} seconds!</p></div>`:`<div class="hud"><p class="pill3"><b data-until="${local.until}"></b> sec</p><p class="tip3">Hold still. Drag to look around for the seeker.</p></div>`,
       show:()=>`<div class="hud"><p class="tip3">${v.boss?`${v.hid.filter(h=>h.found!==null).length} of ${v.hid.length} found`:v.found===null?`Never found! +${v.got} seconds`:`Found in ${v.found} seconds`}</p></div><div class="ctl">${next(v.last?'See the winner':'Next round')}</div>`,over},
     under:{
-      brief:()=>`<div class="hud"><p class="tip3 role3"><b>${v.boss?'You’re the detective':'You’re the thief'}</b><br>${v.boss?`${v.many>1?v.many+' of these coworkers are thieves':'One of these coworkers is a thief'}. Walk around, watch for anyone acting strange, and arrest them.`:'This is you. Walk around and steal things, but act normal. Coworkers stroll, stop and look at things. They never run.'}</p></div><div class="ctl">${v.yes?wait('Waiting for the others'):btn('ready','I’m ready')}</div>`,
+      brief:()=>`<div class="hud"><p class="tip3 role3"><b>${v.boss?'You’re the detective':'You’re the thief'}</b><br>${v.boss?`${v.many>1?`${v.many} of these ${MAPS[v.map].crowd}s are thieves`:`One of these ${MAPS[v.map].crowd}s is a thief`}. Walk around, watch for anyone acting strange, and arrest them.`:`This is you. Walk around and steal things, but act normal. The other ${MAPS[v.map].crowd}s stroll, stop and look at things. They never run.`}</p></div><div class="ctl">${v.yes?wait('Waiting for the others'):`<div class="mapcol"><button data-t="map" class="alt">Map: ${PLACES[v.map]}. Tap to change</button>${btn('ready','I’m ready')}</div>`}</div>`,
       run:()=>`${v.boss?'<i class="cross slim" id="aim3"></i>':''}<div class="hud"><p class="pill3"><b data-until="${local.until}"></b> sec</p><p class="pill3" id="cash3"></p><p class="tip3" id="news3"></p></div><div class="ctl">${stick}<div class="col3">${v.boss?b3('bust','Arrest','class="stop round3"'):b3('run','Run','class="alt"')+b3('steal','Steal','class="charge"')}</div></div>`,
       show:()=>`<h2>${v.boss?(v.got?'Case closed':'They got away'):v.caught?'Busted!':v.cash?'Clean getaway':'You got away with nothing'}</h2><p>${v.boss?`+$${v.got}`:v.caught?`You lost $${v.cash}`:`+$${v.got}`}</p><p class="soft">Your total: $${v.score}</p>${next(v.last?'See the winner':'Trade roles')}`,over}
   };

@@ -1,8 +1,8 @@
 // Undercover's office: the building, its lighting, and the people who work there.
 // The lighting is worked out once and stored in the walls, so a cheap TV stick can draw it.
-const LOOT=[['Espresso machine',300,-14.2,-9.1],['Last donut',150,-9.6,-5.6],['Wi-Fi router',200,-1.6,-9.2],['Lucky mug',150,3.6,-9.2],['Gold stapler',400,10.4,-6.4],['Petty cash',500,14.2,-9.2],['Signed baseball',350,-14.2,9.2],['Boss’s laptop',300,-10.4,5.9],['Office trophy',250,-.5,9.2],['Backup drive',250,14.2,9.2],['Fancy vase',200,14.2,0]];
+const OFFICE_LOOT=[['Espresso machine',300,-14.2,-9.1],['Last donut',150,-9.6,-5.6],['Wi-Fi router',200,-1.6,-9.2],['Lucky mug',150,3.6,-9.2],['Gold stapler',400,10.4,-6.4],['Petty cash',500,14.2,-9.2],['Signed baseball',350,-14.2,9.2],['Boss’s laptop',300,-10.4,5.9],['Office trophy',250,-.5,9.2],['Backup drive',250,14.2,9.2],['Fancy vase',200,14.2,0]];
 const ROOMS3=[['Break room',-15,-10,-5,-1.6],['Desks',-5,-10,6,-1.6],['Boss’s office',6,-10,15,-1.6],['Meeting room',-15,1.6,-6,10],['Lobby',-6,1.6,5,10],['Storage',5,1.6,15,10],['Hallway',-15,-1.6,15,1.6]];
-const roomAt=(x,z)=>ROOMS3.findIndex(r=>x>=r[1]&&x<=r[3]&&z>=r[2]&&z<=r[4]);
+const roomAt=(R,x,z)=>R.findIndex(r=>x>=r[1]&&x<=r[3]&&z>=r[2]&&z<=r[4]);
 const WALLS3=['#c9a06a','#d8c7a4','#6f7d5a','#8f5f4a','#d9b98a','#8c8578','#dcc6a0'],FLOORS3=['#b98d62','#7d6a58','#6b3f31','#5d5a55','#a77f5a','#77716a','#806a55'];
 function buildOffice(){
   const boxes=[],shapes=[],lights=[],H=3;
@@ -33,7 +33,7 @@ function buildOffice(){
     plant=(x,z,q=1)=>{b(x,z,.45,.45,.45*q,'#a5532e');[[0,.75,0,.3],[.14,1.02,.06,.22],[-.13,.98,-.08,.23],[.02,1.25,.02,.17]].forEach(([a,y,c,r])=>s('ball',x+a,y*q,z+c,r*q,0,'#3f6b3a'))},
     art=(x,y,z,w,h,flat,cs)=>{const D=.05;deco(x,y,z,flat?w:D,h,flat?D:w,'#241811');deco(x,y+.07,z,flat?w-.14:D+.02,h-.14,flat?D+.02:w-.14,cs[0]);deco(x,y+.07,z,flat?w-.14:D+.03,(h-.14)*.4,flat?D+.03:w-.14,cs[1]);deco(flat?x+w*.15:x,y+h*.5,flat?z:z+w*.15,flat?w*.22:D+.04,w*.22,flat?D+.04:w*.22,cs[2])},
     stand=(x,z,c)=>{b(x,z,.8,.8,.92,c,{tex:'wood'});deco(x,.92,z,.9,.07,.9,'#2b1d13')};
-  LOOT.forEach((l,i)=>stand(l[2],l[3],['#7a4f2e','#9a6b41','#5e4330'][i%3]));
+  OFFICE_LOOT.forEach((l,i)=>stand(l[2],l[3],['#7a4f2e','#9a6b41','#5e4330'][i%3]));
   // break room
   b(-11.6,-9.45,4,.75,.9,'#6d4a30',{tex:'wood'});deco(-11.6,.9,-9.45,4.1,.06,.8,'#d9cdb8');deco(-11.6,1.75,-9.65,3.6,.7,.4,'#6d4a30',{tex:'wood'});deco(-12.6,.96,-9.5,.6,.36,.4,'#2a2b2f');deco(-12.68,1.01,-9.29,.36,.25,.02,'#ffb765',{glow:.7});
   b(-8.6,-9.4,.95,.85,2,'#c9c4b8');deco(-8.92,.9,-8.95,.05,.6,.05,'#55504a');b(-5.6,-7.3,.85,1.1,2.05,'#8c2f24');deco(-6.04,.85,-7.4,.02,1,.7,'#ffd27a',{glow:.85});for(let i=0;i<9;i++)deco(-6.06,.95+Math.floor(i/3)*.3,-7.62+i%3*.22,.02,.17,.12,['#c4472f','#3f6b9a','#4a8a4a'][i%3],{glow:.8});
@@ -60,7 +60,7 @@ function buildOffice(){
   [[-9.4,'n',['#7fa8b0','#3d5a6b','#ffe0a0']],[.3,'n',['#e0a860','#a5532e','#f3ead6']],[6.4,'n',['#c9b0d8','#5a4a7a','#ffd27a']],[-6.2,'s',['#d98a6a','#7a2f28','#fff0cc']],[5.3,'s',['#a9c08a','#4f6a4a','#ffe0a0']]].forEach(([x,w,cs])=>art(x,1.15,w==='n'?-1.48:1.48,1.25,.95,true,cs));
   deco(-14.8,2.35,0,.08,.32,.9,'#1c7a48',{glow:.9});deco(-14.75,2.43,0,.02,.16,.6,'#e8ffe8',{glow:1});b(-13.9,-1.1,1.2,.5,.45,'#5e4330',{tex:'wood'});plant(-14.4,1.1,.9);plant(6,1.2,.9);
   const clean=boxes.filter(q=>!q.skip);
-  return {w:30,d:20,sky:'#120c08',boxes:clean,shapes,lights,start:[0,0]};
+  return {w:30,d:20,H:3,sky:'#120c08',rooms:ROOMS3,walls:WALLS3,crowd:'coworker',place:'office',loot:OFFICE_LOOT,cams:[[6,-14.4,0],[1,-4.5,-9.4],[4,4.5,9.3],[0,-5.4,-2.1],[6,14.4,.9],[2,14.4,-2.1],[3,-6.5,2.1],[5,5.5,2.1]],boxes:clean,shapes,lights,start:[0,0]};
 }
 // ---------- baked lighting ----------
 function officeLight(M){
@@ -71,17 +71,18 @@ function officeLight(M){
     t1=(q[1]-y)/dy;t2=(q[4]-y)/dy;if(t1>t2){const t=t1;t1=t2;t2=t}if(t1>a)a=t1;if(t2<b)b=t2;if(a>=b)continue;
     t1=(q[2]-z)/dz;t2=(q[5]-z)/dz;if(t1>t2){const t=t1;t1=t2;t2=t}if(t1>a)a=t1;if(t2<b)b=t2;if(a<b)return true}return false};
   return (x,y,z,nx,ny,nz)=>{ // brightness arriving at a point on a surface facing (nx,ny,nz)
-    let r=.17+ny*.02,g=.125+ny*.012,b=.092;const px=x+nx*.03,py=y+ny*.03,pz=z+nz*.03,ro=roomAt(px,pz);
+    let r=.17+ny*.02,g=.125+ny*.012,b=.092;const px=x+nx*.03,py=y+ny*.03,pz=z+nz*.03;
     for(const {l,near} of L){const dx=l[0]-px+1e-5,dy=l[1]-py+1e-5,dz=l[2]-pz+1e-5,d2=dx*dx+dy*dy+dz*dz;if(d2>R*R)continue;
       const d=Math.sqrt(d2),wrap=ny<-.5?.24:Math.max(0,((nx*dx+ny*dy+nz*dz)/d+.22)/1.22),fade=1-d/R,k=l[4]*wrap*(.3+.7*Math.max(0,dy/d))*fade*fade/(1.6+d2*.42);
       if(k<.004||blocked(near,px,py,pz,dx,dy,dz))continue;r+=l[3][0]*k;g+=l[3][1]*k;b+=l[3][2]*k}
-    const edge=ny>.5||ny<-.5?1:Math.min(1,.62+Math.min(y,3-y)*.9);return [r*edge,g*edge,b*edge]};
+    const edge=ny>.5||ny<-.5?1:Math.min(1,.62+Math.min(y,M.H-y)*.9);return [r*edge,g*edge,b*edge]};
 }
 function officeTex(k){
   const e=document.createElement('canvas');e.width=e.height=256;const c=e.getContext('2d');let n=7;const R=()=>(n=(n*16807)%2147483647)/2147483647;
   c.fillStyle='#fff';c.fillRect(0,0,256,256);const speck=(m,lo,hi,w,h)=>{for(let i=0;i<m;i++){const v=Math.floor(lo+R()*(hi-lo));c.fillStyle=`rgba(${v},${v},${v},.5)`;c.fillRect(R()*256,R()*256,w,h)}};
   if(k==='wall')speck(1500,215,255,3,3);
   if(k==='carpet'){speck(5000,165,255,2,2);c.strokeStyle='rgba(40,28,20,.55)';c.lineWidth=2.5;for(let i=0;i<9;i++){const x=R()*256,y=R()*256,a=R()*3;c.beginPath();c.moveTo(x,y);c.lineTo(x+Math.cos(a)*11,y+Math.sin(a)*11);c.stroke()}}
+  if(k==='marble'){speck(300,225,255,4,4);c.strokeStyle='rgba(120,105,90,.4)';c.lineWidth=1.5;for(let i=0;i<9;i++){let x=R()*256,y=R()*256;c.beginPath();c.moveTo(x,y);for(let q=0;q<5;q++){x+=R()*50-12;y+=R()*44-16;c.lineTo(x,y)}c.stroke()}c.fillStyle='rgba(90,70,50,.13)';c.fillRect(0,0,128,128);c.fillRect(128,128,128,128);c.strokeStyle='rgba(80,65,50,.6)';c.lineWidth=2;c.strokeRect(0,0,128,128);c.strokeRect(128,128,128,128)}
   if(k==='tile'){c.fillStyle='#d9d4cc';c.fillRect(0,0,128,128);c.fillRect(128,128,128,128);speck(900,200,255,3,2);c.strokeStyle='#8a8178';c.lineWidth=3;c.strokeRect(0,0,128,128);c.strokeRect(128,128,128,128)}
   if(k==='wood'){for(let i=0;i<4;i++){const v=[238,215,246,224][i];c.fillStyle=`rgb(${v},${v-4},${v-8})`;c.fillRect(0,i*64,256,64);c.fillStyle='#8f8478';c.fillRect(0,i*64,256,2);c.fillRect((i*97)%256,i*64,2,64)}c.strokeStyle='rgba(90,70,50,.22)';for(let i=0;i<46;i++){const y=R()*256;c.beginPath();c.moveTo(0,y);c.bezierCurveTo(80,y+4,170,y-4,256,y);c.stroke()}}
   return e;
@@ -93,29 +94,32 @@ function officeScene(M){
   M.boxes.forEach(b=>{if(b.hide)return;const o=bucket(b.glow?'flat':b.tex),lo=[b.x-b.w/2,b.y,b.z-b.d/2],sz=[b.w,b.h,b.d],step=b.ground?.34:.55;
     for(let ax=0;ax<3;ax++)for(const q of [-1,1]){
       if(b.ground&&!(ax===1&&q===1)||b.roof&&!(ax===1&&q===-1)||ax===1&&q===-1&&b.y<=0)continue;
-      const f=lo[ax]+(q>0?sz[ax]:0);if(ax===0&&Math.abs(f)>14.99||ax===2&&Math.abs(f)>9.99)continue;
+      const f=lo[ax]+(q>0?sz[ax]:0);if(ax===0&&Math.abs(f)>M.w/2-.01||ax===2&&Math.abs(f)>M.d/2-.01)continue;
       const U=ax===0?2:0,V=ax===1?2:1,big=b.wall||b.ground||b.roof||Math.max(sz[U],sz[V])>1.2&&Math.min(sz[U],sz[V])>.2,nu=big?Math.max(1,Math.ceil(sz[U]/step)):1,nv=big?Math.max(1,Math.ceil(sz[V]/step)):1,at=o.p.length/3,n=[0,0,0];n[ax]=q;
       for(let j=0;j<=nv;j++)for(let i=0;i<=nu;i++){const P=[0,0,0];P[ax]=f;P[U]=lo[U]+sz[U]*i/nu;P[V]=lo[V]+sz[V]*j/nv;o.p.push(...P);o.u.push(P[U]/2,P[V]/2);
         // judge the light a hair inside the edge, so corners don't come out black
         const S=P.slice();S[U]=Math.max(lo[U]+.04,Math.min(lo[U]+sz[U]-.04,S[U]));S[V]=Math.max(lo[V]+.04,Math.min(lo[V]+sz[V]-.04,S[V]));
-        C.set(b.c==='room'?WALLS3[Math.max(0,roomAt(S[0]+n[0]*.15,S[2]+n[2]*.15))]:b.c);tint(o,b.c,b.glow?[b.glow,b.glow,b.glow]:lit(...S,...n))}
+        C.set(b.c==='room'?M.walls[Math.max(0,roomAt(M.rooms,S[0]+n[0]*.15,S[2]+n[2]*.15))]:b.c);tint(o,b.c,b.glow?[b.glow,b.glow,b.glow]:lit(...S,...n))}
       const flip=(ax===0?q<0:ax===1?q<0:q>0);for(let j=0;j<nv;j++)for(let i=0;i<nu;i++){const a=at+j*(nu+1)+i,c=a+nu+1;flip?o.i.push(a,a+1,c,a+1,c+1,c):o.i.push(a,c,a+1,a+1,c,c+1)}}});
-  M.shapes.forEach(q=>{const g=q.k==='ball'?new T.IcosahedronGeometry(q.r,2):new T.CylinderGeometry(q.r2,q.r,q.h,16),o=bucket('flat'),P=g.attributes.position,N=g.attributes.normal,at=o.p.length/3,cy=q.k==='ball'?q.y:q.y+q.h/2;C.set(q.c);
+  M.shapes.forEach(q=>{if(q.k==='bone'){const a=new T.Vector3(...q.a),d=new T.Vector3(...q.b).sub(a),h=d.length();q.x=q.a[0]+d.x/2;q.y=q.a[1]+d.y/2;q.z=q.a[2]+d.z/2;q.geo=new T.CylinderGeometry(q.r,q.r,h,q.r>.3?28:q.r>.1?10:6).applyQuaternion(new T.Quaternion().setFromUnitVectors(new T.Vector3(0,1,0),d.normalize()))}
+    const g=q.geo||(q.k==='ball'?new T.IcosahedronGeometry(q.r,q.r<.12?1:2):new T.CylinderGeometry(q.r2,q.r,q.h,q.seg||(q.r<.05?6:16),1,false,q.seg===4?Math.PI/4:0)),o=bucket('flat'),P=g.attributes.position,N=g.attributes.normal,at=o.p.length/3,cy=q.k==='cyl'?q.y+q.h/2:q.y;C.set(q.c);
     for(let i=0;i<P.count;i++){const x=P.getX(i)+q.x,y=P.getY(i)+cy,z=P.getZ(i)+q.z;o.p.push(x,y,z);o.u.push(0,0);tint(o,q.c,q.glow?[q.glow,q.glow,q.glow]:lit(x,y,z,N.getX(i),N.getY(i),N.getZ(i)))}
     if(g.index)for(const i of g.index.array)o.i.push(at+i);else for(let i=0;i<P.count;i++)o.i.push(at+i)});
   Object.entries(by).forEach(([k,o])=>{const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(o.p,3));g.setAttribute('uv',new T.Float32BufferAttribute(o.u,2));g.setAttribute('color',new T.Float32BufferAttribute(o.c,3));g.setIndex(o.i);
     let map=null;if(k!=='flat'){map=new T.CanvasTexture(officeTex(k));map.wrapS=map.wrapT=T.RepeatWrapping;map.colorSpace=T.SRGBColorSpace;map.anisotropy=4}
     const m=new T.Mesh(g,new T.MeshBasicMaterial({map,vertexColors:true}));s.add(m);world.push(m)});
   // how bright each spot is, so people darken as they walk out of the light
-  const W=61,D=41,grid=new Float32Array(W*D*3);for(let j=0;j<D;j++)for(let i=0;i<W;i++){const l=lit(i*.5-15,1.5,j*.5-10,0,1,0);for(let k=0;k<3;k++)grid[(j*W+i)*3+k]=Math.min(1.25,.4+l[k]*.85)}
-  const glow=(x,z,c)=>{const fx=Math.max(0,Math.min(W-1.01,(x+15)*2)),fz=Math.max(0,Math.min(D-1.01,(z+10)*2)),i=Math.floor(fx),j=Math.floor(fz),a=fx-i,b=fz-j,v=k=>{const p=(j*W+i)*3+k;return (grid[p]*(1-a)+grid[p+3]*a)*(1-b)+(grid[p+W*3]*(1-a)+grid[p+W*3+3]*a)*b};c.setRGB(v(0),v(1),v(2))};
+  const W=M.w*2+1,D=M.d*2+1,hw=M.w/2,hd=M.d/2,grid=new Float32Array(W*D*3);for(let j=0;j<D;j++)for(let i=0;i<W;i++){const l=lit(i*.5-hw,1.5,j*.5-hd,0,1,0);for(let k=0;k<3;k++)grid[(j*W+i)*3+k]=Math.min(1.25,.4+l[k]*.85)}
+  const glow=(x,z,c)=>{const fx=Math.max(0,Math.min(W-1.01,(x+hw)*2)),fz=Math.max(0,Math.min(D-1.01,(z+hd)*2)),i=Math.floor(fx),j=Math.floor(fz),a=fx-i,b=fz-j,v=k=>{const p=(j*W+i)*3+k;return (grid[p]*(1-a)+grid[p+3]*a)*(1-b)+(grid[p+W*3]*(1-a)+grid[p+W*3+3]*a)*b};c.setRGB(v(0),v(1),v(2))};
   s.add(new T.HemisphereLight('#fff1d8','#5a3a28',1.9));const sun=new T.DirectionalLight('#ffdca8',1.7);sun.position.set(2.5,7,4);s.add(sun);
-  const o={s,world,bodies:{},loot:[],glow};LOOT.forEach((l,i)=>{const q=new T.Mesh(lootGeo(i),new T.MeshLambertMaterial({vertexColors:true,emissive:'#ffb84d',emissiveIntensity:.12}));q.position.set(l[2],1.02,l[3]);s.add(q);o.loot.push(q)});
+  const o={s,world,bodies:{},loot:[],glow,place:true};M.loot.forEach((l,i)=>{const q=new T.Mesh(lootGeo(l[4]??i),new T.MeshLambertMaterial({vertexColors:true,emissive:'#ffb84d',emissiveIntensity:.12}));q.position.set(l[2],1.02,l[3]);s.add(q);o.loot.push(q)});
   return o;
 }
 const M4=(x,y,z,rx=0,ry=0,rz=0,sx=1,sy=sx,sz=sx)=>new THREE.Matrix4().compose(new THREE.Vector3(x,y,z),new THREE.Quaternion().setFromEuler(new THREE.Euler(rx,ry,rz)),new THREE.Vector3(sx,sy,sz));
 function lootGeo(i){
   const T=THREE,B=(x,y,z,w,h,d,c,rx=0)=>({geo:new T.BoxGeometry(w,h,d),m:M4(x,y,z,rx),c}),Y=(x,y,z,r,h,c,r2=r,rx=0,rz=0)=>({geo:new T.CylinderGeometry(r2,r,h,16),m:M4(x,y,z,rx,0,rz),c}),S=(x,y,z,r,c,sy=1)=>({geo:new T.SphereGeometry(r,14,10),m:M4(x,y,z,0,0,0,1,sy,1),c}),O=(x,y,z,r,t,c,rx=0,ry=0)=>({geo:new T.TorusGeometry(r,t,8,18),m:M4(x,y,z,rx,ry),c});
+  const C=(x,y,z,r,h,c,rz=0)=>({geo:new T.ConeGeometry(r,h,12),m:M4(x,y,z,0,0,rz),c});
+  if(typeof i==='string')return mergeGeo(LOOTGEO({B,Y,S,O,C})[i]());
   return mergeGeo([
     ()=>[B(0,.24,-.06,.4,.48,.26,'#b8322a'),B(0,.04,.08,.4,.08,.34,'#2a2b2f'),B(0,.4,.1,.3,.12,.12,'#d9dde0'),Y(0,.13,.12,.05,.1,'#fff')],
     ()=>[Y(0,.02,0,.24,.03,'#f3ead6'),O(0,.1,0,.12,.07,'#c98a4b',Math.PI/2),O(0,.125,0,.12,.062,'#ff8fb0',Math.PI/2),...[0,1,2,3,4,5].map(k=>B(Math.cos(k)*.12,.19,Math.sin(k)*.12,.035,.015,.012,['#ffd60a','#4cc9f0','#fff'][k%3]))],
