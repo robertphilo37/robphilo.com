@@ -116,39 +116,43 @@ GAMES.camo={
 };
 
 // ---------- Undercover ----------
-const GUESTS=26,HEIST_MS=180000,STROLL=1.45,DASH=3.1;
+// One detective, everyone else is a thief hiding among the guests. Trade roles every round.
+const GUESTS=26,HEIST_MS=120000,STROLL=1.45,DASH=3.1,PATROL=2.3,REWARD3=500,COP=GUESTS;
 GAMES.under={
-  name:'Undercover 3D',min:2,blurb:'Steal, blend in, bust the others',staged:true,three:'gallery',
-  begin(g){
-    g.e=Array.from({length:GUESTS},()=>{const [x,z]=freeSpot('gallery');return {x,z,yaw:Math.random()*6.28,a:0,wait:Math.random()*4,path:[]}});
-    g.items=LOOT.map(()=>0);g.toast='';const o=shuffle(g.e.map((_,i)=>i));
-    inn(g).forEach((p,i)=>{p.ent=o[i];p.gen=rnd(1e6);p.cash=0;p.stun=0;p.busts=0;p.busted=0});go(g,'brief');
+  name:'Undercover 3D',min:2,blurb:'A thief, a detective, 26 guests',staged:true,three:'gallery',
+  begin(g){inn(g).forEach(p=>p.score=0);turnsFor(g,perPlayer(g,2,1,1));nextTurn(g,g=>this.round(g))},
+  round(g){
+    g.e=Array.from({length:GUESTS},()=>{const [x,z]=freeSpot('gallery');return {x,z,yaw:Math.random()*6.28,a:0,wait:Math.random()*4,path:[]}});g.e.push({x:0,z:-7,yaw:0,a:0,wait:0,path:[]});
+    g.items=LOOT.map(()=>0);g.toast='';g.tries=hiders(g).length+2;const o=shuffle(Array.from({length:GUESTS},(_,i)=>i));
+    inn(g).forEach((p,i)=>{p.ent=p===boss(g)?COP:o[i];p.gen=rnd(1e6);p.cash=0;p.stun=0;p.caught=false;p.got=0});go(g,'brief');
   },
   say(g,t){g.toast=t;g.toastAt=NOW()},
   act(g,p,m){
+    const b=boss(g)===p;
     if(g.phase==='brief'&&m.t==='ready'){p.yes=true;return 'tick'}
-    if(g.phase!=='run')return;const e=g.e[p.ent];
-    if(m.t==='p3'){if(m.gen!==p.gen||NOW()<p.stun||![m.x,m.z,m.yaw].every(Number.isFinite))return;const [x,z]=bump('gallery',m.x,m.z,.25);Object.assign(e,{x,z,yaw:m.yaw,a:[0,1,2,3].includes(m.a)?m.a:0});return}
-    if(NOW()<p.stun)return;
-    if(m.t==='steal'){const l=LOOT[m.k];if(!l||g.items[m.k]>NOW()||Math.hypot(e.x-l[2],e.z-l[3])>2.2)return;p.cash+=l[1];g.items[m.k]=NOW()+25000;this.say(g,`Someone stole the ${l[0].toLowerCase()}!`);return 'good'}
-    if(m.t==='bust'){const t=g.e[m.k];if(!t||m.k===p.ent||t.a===5||Math.hypot(e.x-t.x,e.z-t.z)>4)return;
-      const v=inn(g).find(q=>q.ent===m.k);
-      if(v){const take=Math.max(100,Math.round(v.cash/100)*50);v.cash=Math.max(0,v.cash-take);p.cash+=take;p.busts++;v.busted++;t.a=5;t.free=NOW()+3500;
-        const taken=inn(g).map(q=>q.ent),far=g.e.map((q,i)=>[i,Math.hypot(q.x-e.x,q.z-e.z)]).filter(([i])=>!taken.includes(i)&&g.e[i].a!==5).sort((a,b)=>b[1]-a[1]).slice(0,8);
-        v.ent=pick(far)[0];v.gen=rnd(1e6);v.stun=0;g.e[v.ent].path=[];this.say(g,`${p.name} busted ${v.name} for $${take}!`);return 'win'}
-      p.cash=Math.max(0,p.cash-200);p.stun=NOW()+3500;e.a=5;this.say(g,'Wrong guest! Someone just blew their cover');return 'bad'}
+    if(g.phase==='show'&&m.t==='next'&&m.n===g.n){nextTurn(g,g=>this.round(g));return g.phase==='over'?'win':'tick'}
+    if(g.phase!=='run'||p.caught||NOW()<p.stun)return;const e=g.e[p.ent];
+    if(m.t==='p3'){if(m.gen!==p.gen||![m.x,m.z,m.yaw].every(Number.isFinite))return;const [x,z]=bump('gallery',m.x,m.z,.25);Object.assign(e,{x,z,yaw:m.yaw,a:[0,1,2,3].includes(m.a)?m.a:0});return}
+    if(!b&&m.t==='steal'){const l=LOOT[m.k];if(!l||g.items[m.k]>NOW()||Math.hypot(e.x-l[2],e.z-l[3])>2.2)return;p.cash+=l[1];g.items[m.k]=NOW()+25000;this.say(g,`The ${l[0].toLowerCase()} is gone!`);return 'good'}
+    if(b&&m.t==='bust'){const t=g.e[m.k];if(!t||m.k===COP||t.a===5||g.tries<1||Math.hypot(e.x-t.x,e.z-t.z)>4)return;
+      const v=hiders(g).find(q=>q.ent===m.k&&!q.caught);t.a=5;
+      if(v){v.caught=true;this.say(g,`Got ${v.name}! The loot is recovered`);if(hiders(g).every(q=>q.caught))this.end(g);return 'win'}
+      t.free=NOW()+3500;g.tries--;p.stun=NOW()+2500;this.say(g,'That was just a guest!');if(g.tries<1)this.end(g);return 'bad'}
   },
-  skip(g){if(g.phase==='brief')this.start(g);else if(g.phase==='run')go(g,'over')},
+  end(g){const b=boss(g),h=hiders(g);h.forEach(p=>{p.got=p.caught?0:p.cash;p.score+=p.got});if(b){b.got=h.filter(p=>p.caught).length*REWARD3;b.score+=b.got}go(g,'show')},
+  skip(g){if(g.phase==='brief')this.start(g);else if(g.phase==='run')this.end(g)},
   start(g){go(g,'run');g.until=NOW()+HEIST_MS},
   tick(g){
+    if(g.phase==='over')return;
+    if(!boss(g)){nextTurn(g,g=>this.round(g));return 'tick'}
     if(g.phase==='brief'&&allYes(g)){this.start(g);return 'win'}
-    if(g.phase==='run'){if(NOW()>g.until){go(g,'over');return 'win'}const u=g.items.map(t=>t>NOW()?1:0).join('');if(u!==g.seen){g.seen=u;return 'tick'}}
+    if(g.phase==='run'){if(NOW()>g.until){this.end(g);return 'bad'}const u=g.items.map(t=>t>NOW()?1:0).join('');if(u!==g.seen){g.seen=u;return 'tick'}}
   },
   move(g,dt){
     const mine={};inn(g).forEach(p=>mine[p.ent]=p);
     g.e.forEach((e,i)=>{
-      const p=mine[i];
-      if(p&&g.phase==='run'){if(e.a===5&&NOW()>p.stun)e.a=0;return}
+      const p=mine[i];if(i===COP||g.phase==='show')return;
+      if(p&&g.phase==='run')return;
       if(e.free){if(NOW()<e.free)return;e.free=0;e.a=0}
       if(e.wait>0){e.wait-=dt;if(e.look!==undefined)e.yaw=turnTo(e.yaw,e.look,Math.min(1,dt*4));if(e.bend>0){e.bend-=dt;e.a=2}else e.a=0;return}
       if(!e.path.length){ // pick somewhere to go: often a display case, like a thief would
@@ -160,11 +164,16 @@ GAMES.under={
       const s=Math.min(d,STROLL*dt);e.x+=dx/d*s;e.z+=dz/d*s;e.yaw=turnTo(e.yaw,Math.atan2(dx,dz),Math.min(1,dt*7));e.a=1;
     });
   },
-  view(g,p){return {rid:0,ent:p.ent,gen:p.gen,cash:p.cash,stun:Math.max(0,(p.stun||0)-NOW()),items:(g.items||[]).map(t=>t>NOW()?1:0).join(''),at:g.e&&p.ent!==undefined?[r2(g.e[p.ent].x),r2(g.e[p.ent].z),r2(g.e[p.ent].yaw)]:null,yes:p.yes,left:(g.until||0)-NOW(),toast:NOW()-(g.toastAt||0)<3500?g.toast:'',busts:p.busts,rows:g.phase==='over'?ranked(g,'cash',q=>'$'+q.cash):null,note:g.phase==='over'?winner(g,'cash'):''}},
-  side:()=>'',seat:()=>'',
+  view(g,p){const b=boss(g)===p,at=g.e&&g.e[p.ent];return {boss:b,who:(boss(g)||{}).name,rid:0,ent:p.ent,gen:p.gen,cash:p.cash,tries:g.tries,caught:p.caught,many:hiders(g).length,stun:Math.max(0,(p.stun||0)-NOW()),items:(g.items||[]).map(t=>t>NOW()?1:0).join(''),at:at?[r2(at.x),r2(at.z),r2(at.yaw)]:null,yes:p.yes,left:(g.until||0)-NOW(),toast:NOW()-(g.toastAt||0)<3500?g.toast:'',got:p.got,score:p.score,
+    last:g.turn>=g.turns.length-1,rows:g.phase==='over'?ranked(g,'score',q=>'$'+q.score):null,note:g.phase==='over'?winner(g,'score'):''}},
+  side:g=>g.phase==='over'?'':`Round ${g.turn+1} of ${g.turns.length}`,seat:()=>'',
   tv(g){
-    if(g.phase==='over')return overTv(g,winner(g,'cash'),ranked(g,'cash',p=>`$${p.cash}, ${p.busts} ${p.busts===1?'bust':'busts'}`));
-    return `<div class="view3">${g.phase==='run'?'<p class="toast3" id="toast3"></p>':''}</div><div class="foot">${g.phase==='brief'?`<span>${GUESTS} guests. ${inn(g).length} are thieves. Find yourself on your phone.</span>`:`<span>${inn(g).map(p=>`${esc(p.name)} <b>$${p.cash}</b>`).join(' &nbsp; ')}</span><b class="t" data-left="${g.until}"></b>`}</div>`;
+    if(g.phase==='over')return overTv(g,winner(g,'score'),ranked(g,'score',p=>'$'+p.score));
+    const b=boss(g),h=hiders(g),names=h.map(p=>esc(p.name)).join(' and '),loot=h.reduce((s,p)=>s+p.cash,0);
+    return `<div class="view3">${g.phase==='run'?'<p class="toast3" id="toast3"></p>':''}</div><div class="foot">${{
+      brief:`<span><b>${esc(b.name)}</b> is the detective. <b>${names}</b> ${h.length>1?'are thieves':'is the thief'}, somewhere in this crowd.</span>`,
+      run:`<span>Stolen so far: <b>$${loot}</b></span><b class="t" data-left="${g.until}"></b><span>${esc(b.name)}: <b>${g.tries}</b> wrong ${g.tries===1?'arrest':'arrests'} left</span>`,
+      show:`<span>${h.map(p=>p.caught?`${esc(p.name)} was arrested and lost $${p.cash}`:`${esc(p.name)} got away with $${p.cash}`).join('. ')}.${b.got?` ${esc(b.name)} earns $${b.got}.`:''}</span>`}[g.phase]}</div>`;
   },
   frame(g,force){tv3(g,force)}
 };
@@ -230,6 +239,13 @@ function guest(k){
       arm:mergeGeo([{geo:L.arm,c:coat},{geo:new T.SphereGeometry(.085,10,8),m:shift(0,-.27,0),c:skin}]),leg:mergeGeo([{geo:L.leg,c:'#15161f'},{geo:new T.BoxGeometry(.17,.1,.3),m:shift(0,-.32,.05),c:'#0a0a0f'}])}}
   const q=c[key];return rig([new T.Mesh(q.core,mat),new T.Mesh(q.arm,mat),new T.Mesh(q.arm,mat),new T.Mesh(q.leg,mat),new T.Mesh(q.leg,mat)]);
 }
+function cop(){
+  const T=THREE,L=limbs(),mat=E3.gmat||(E3.gmat=new T.MeshLambertMaterial({vertexColors:true})),eye=x=>({geo:new T.SphereGeometry(.028,8,6),m:shift(x,1.56,.19),c:'#17151f'}),blue='#2f6bff';
+  const core=mergeGeo([{geo:L.torso,m:shift(0,.98,0),c:blue},{geo:new T.CylinderGeometry(.24,.24,.07,16),m:shift(0,.8,0),c:'#111'},{geo:new T.OctahedronGeometry(.06),m:shift(.1,1.16,.21),c:'#ffd23f'},{geo:L.head,m:shift(0,1.53,0),c:'#e8b48a'},{geo:new T.CylinderGeometry(.27,.22,.13,18),m:shift(0,1.74,0),c:'#1b3fa8'},{geo:new T.CylinderGeometry(.24,.24,.025,18),m:shift(0,1.67,.09),c:'#0a0a0f'},{geo:new T.OctahedronGeometry(.045),m:shift(0,1.74,.25),c:'#ffd23f'},eye(-.075),eye(.075)]);
+  const arm=mergeGeo([{geo:L.arm,c:blue},{geo:new T.SphereGeometry(.085,10,8),m:shift(0,-.27,0),c:'#e8b48a'}]),leg=mergeGeo([{geo:L.leg,c:'#16306e'},{geo:new T.BoxGeometry(.17,.1,.3),m:shift(0,-.32,.05),c:'#0a0a0f'}]);
+  return rig([core,arm,arm,leg,leg].map(q=>new T.Mesh(q,mat)));
+}
+const person3=i=>i===COP?cop():guest(i);
 function painted(id){ // a blank white body whose skin is a picture you can draw on
   const T=THREE,L=limbs(),e=document.createElement('canvas');e.width=TILE*3;e.height=TILE*2;const c=e.getContext('2d');c.fillStyle='#ffffff';c.fillRect(0,0,e.width,e.height);
   const tx=new T.CanvasTexture(e);tx.colorSpace=T.SRGBColorSpace;const mat=new T.MeshLambertMaterial({map:tx});
@@ -276,7 +292,7 @@ function tv3(g,force){
   E3.slow=(E3.slow||33)*.97+dt*1000*.03;if(E3.slow>75&&!E3.lite){E3.lite=.55;E3.w=0}
   const r=renderer3(true),o=scene3(GAMES[g.game].three),t=now/1000,cam=E3.cam,keep=new Set();
   if(g.game==='under'){
-    g.e.forEach((e,i)=>{const k='g'+i;keep.add(k);const b=bodyFor(o,k,()=>guest(i));b.position.set(e.x,0,e.z);b.rotation.y=e.yaw;animate(b,e.a,t+i*.7)});
+    g.e.forEach((e,i)=>{const k='g'+i;keep.add(k);const b=bodyFor(o,k,()=>person3(i));b.position.set(e.x,0,e.z);b.rotation.y=e.yaw;animate(b,e.a,t+i*.7)});
     o.loot.forEach((l,i)=>{l.visible=!(g.items[i]>NOW());l.rotation.y=t});
     const shot=Math.floor(t/9)%4,c=[[-14,-9],[14,9],[14,-9],[-14,9]][shot];cam.fov=62;cam.updateProjectionMatrix();cam.position.set(c[0],2.8,c[1]);cam.lookAt(-c[0]*.15+Math.sin(t*.35)*6,.4,-c[1]*.2);
   }else{
@@ -320,8 +336,8 @@ function enter3(){
 const hint3=t=>{const e=document.getElementById('hint3');if(e&&e.textContent!==t)e.textContent=t};
 function patch3(){
   const v=P3.v,$=i=>document.getElementById(i);if(!v)return;
-  if($('cash3'))$('cash3').textContent='$'+v.cash;
-  if($('news3'))$('news3').textContent=v.stun>0?'Cover blown! Frozen for a few seconds':v.toast||'';
+  if($('cash3'))$('cash3').textContent=v.boss?v.tries+(v.tries===1?' try':' tries'):'$'+v.cash;
+  if($('news3'))$('news3').textContent=v.caught?'You’re under arrest!':v.stun>0?'Wrong guest! Apologizing...':v.toast||'';
   if($('shots3'))$('shots3').textContent=v.shots;
   if($('tools3')){const p=P3.mode==='paint';$('tools3').hidden=!p;const m=$('mode3');if(m)m.textContent=p?'Unlock and walk':'Lock spot and paint';const s=document.querySelector('[data-s3]');if(s)s.hidden=p;document.body.classList.toggle('painting',p);const h=$('pal3'),ph=(P3.sw||[]).map(c=>`<button data-c3="${c}" class="${c===P3.ink?'on':''}" style="background:${c}" aria-label="Color ${c}"></button>`).join('');if(h&&P3.palWas!==ph+v.n){P3.palWas=ph+v.n;h.innerHTML=ph}const z=$('dot3');if(z){const w=Math.max(4,Math.min(34,P3.size*.9));z.style.cssText=`width:${w}px;height:${w}px;background:${P3.ink}`}const br=$('brush3');if(br&&document.activeElement!==br)br.value=P3.size;const zo=$('zoom3');if(zo&&document.activeElement!==zo)zo.value=-P3.zoom;const vw=$('view3b');if(vw){vw.textContent=P3.tool==='view'?'Back to paint':'Move view';vw.classList.toggle('on',P3.tool==='view')}const tr=$('trace3');if(tr)tr.classList.toggle('on',!!P3.trace);const un=$('undo3');if(un)un.classList.toggle('dim',!P3.undo.length);const q=$('pose3');if(q)q.textContent=['Standing','Star','Ball','Lying'][P3.pose];const k=$('pick3');if(k)k.classList.toggle('on',!!P3.pick)}
 }
@@ -387,18 +403,18 @@ addEventListener('pointerup',lift3);addEventListener('pointercancel',lift3);
 function loop3(now){
   if(!P3.on||!P3.v)return;requestAnimationFrame(loop3);
   const v=P3.v,dt=Math.min(.1,(now-P3.last)/1000);P3.last=now;const t=now/1000,camo=v.game==='camo',map=camo?'house':'gallery',o=scene3(map),r=renderer3(false),cam=E3.cam,keep=new Set(),seeker=camo&&v.boss;
-  const frozen=camo?(v.phase!=='paint'&&!seeker)||v.phase==='show'||P3.mode==='paint':v.phase!=='run'||P3.stunned>Date.now();
+  const frozen=camo?(v.phase!=='paint'&&!seeker)||v.phase==='show'||P3.mode==='paint':v.phase!=='run'||v.caught||P3.stunned>Date.now();
   let sx=frozen||P3.stealing?0:P3.sx||0,sy=frozen||P3.stealing?0:P3.sy||0;const push=Math.hypot(sx,sy);
   if(push>.18){
-    const sp=camo?(seeker?3:3.2):P3.run?DASH:STROLL,s=Math.sin(P3.yaw),c=Math.cos(P3.yaw),k=camo?Math.min(1,push):1,ux=sx/push,uy=sy/push,mx=ux*c+uy*s,mz=-ux*s+uy*c;
-    const [x,z]=bump(map,P3.x+mx*sp*k*dt,P3.z+mz*sp*k*dt);P3.x=x;P3.z=z;P3.face=turnTo(P3.face,Math.atan2(mx,mz),Math.min(1,dt*10));P3.a=!camo&&P3.run?3:1;if(P3.pose&&camo)P3.pose=0;
+    const sp=camo?(seeker?3:3.2):v.boss?PATROL:P3.run?DASH:STROLL,s=Math.sin(P3.yaw),c=Math.cos(P3.yaw),k=camo?Math.min(1,push):1,ux=sx/push,uy=sy/push,mx=ux*c+uy*s,mz=-ux*s+uy*c;
+    const [x,z]=bump(map,P3.x+mx*sp*k*dt,P3.z+mz*sp*k*dt);P3.x=x;P3.z=z;P3.face=turnTo(P3.face,Math.atan2(mx,mz),Math.min(1,dt*10));P3.a=!camo&&(P3.run&&!v.boss)?3:1;if(P3.pose&&camo)P3.pose=0;
   }else P3.a=0;
   if(!camo){
     if(v.stun>0&&P3.stunFor!==v.stun){P3.stunFor=v.stun;P3.stunned=Date.now()+v.stun}
-    const near=LOOT.findIndex((l,i)=>v.items[i]!=='1'&&Math.hypot(l[2]-P3.x,l[3]-P3.z)<1.55),btn=document.querySelector('[data-b3=steal]');
+    const near=v.boss?-1:LOOT.findIndex((l,i)=>v.items[i]!=='1'&&Math.hypot(l[2]-P3.x,l[3]-P3.z)<1.55),btn=document.querySelector('[data-b3=steal]');
     if(P3.stealing&&near>=0&&!frozen){P3.charge=(P3.charge||0)+dt;P3.a=2;P3.face=turnTo(P3.face,Math.atan2(LOOT[near][2]-P3.x,LOOT[near][3]-P3.z),Math.min(1,dt*8));if(P3.charge>1.5){P3.charge=0;P3.stealing=false;P3.send({t:'steal',k:near});if(navigator.vibrate)navigator.vibrate(60)}}else P3.charge=0;
     if(btn){btn.disabled=false;btn.classList.toggle('dim',near<0);const x=near>=0?`Steal ${LOOT[near][0].toLowerCase()} ($${LOOT[near][1]})`:'Steal';if(btn.textContent!==x)btn.textContent=x;btn.style.setProperty('--p',Math.min(1,(P3.charge||0)/1.5)*100+'%')}
-    if(P3.stunned>Date.now())P3.a=5;
+    if(v.caught)P3.a=5;
   }
   if(!camo||seeker){if(now-(P3.sent||0)>95){const q=[r2(P3.x),r2(P3.z),r2(camo?P3.yaw:P3.face),r2(P3.pitch),P3.a].join();if(q!==P3.was||now-P3.sent>600){P3.was=q;P3.sent=now;P3.send({t:'p3',x:r2(P3.x),z:r2(P3.z),yaw:r2(camo?P3.yaw:P3.face),pitch:r2(P3.pitch),a:P3.a,gen:v.gen})}}}
   // bodies
@@ -408,14 +424,18 @@ function loop3(now){
     else (v.hid||[]).forEach(h=>{const k=h.id+v.rid;keep.add(k);const s=NET.skins[k],b=bodyFor(o,k,()=>painted(h.id));if(s!==undefined&&!b.userData.worn){b.userData.worn=true;wear(b,s)}if(s===undefined&&now-needLast>1500){needLast=now;P3.send({t:'need'})}b.position.set(h.x,0,h.z);b.rotation.y=h.yaw;const up=h.found!==null&&v.phase==='seek';animate(b,up?5:0,t,up?0:h.pose)});
   }else{
     const s=NET.snap;P3.mark=null;let best=9;
-    if(s)s.e.forEach((q,i)=>{const k='g'+i;keep.add(k);const b=bodyFor(o,k,()=>{const n=guest(i);n.position.set(q[0]/100,0,q[1]/100);return n});
+    if(s)s.e.forEach((q,i)=>{const k='g'+i;keep.add(k);const b=bodyFor(o,k,()=>{const n=person3(i);n.position.set(q[0]/100,0,q[1]/100);return n});
       if(i===v.ent&&v.phase==='run'){b.position.set(P3.x,0,P3.z);b.rotation.y=P3.face;animate(b,P3.a,t);return}
       const k2=1-Math.exp(-dt*9),far=Math.hypot(q[0]/100-b.position.x,q[1]/100-b.position.z)>3;b.position.x+=(q[0]/100-b.position.x)*(far?1:k2);b.position.z+=(q[1]/100-b.position.z)*(far?1:k2);b.rotation.y=turnTo(b.rotation.y,q[2]/100,k2);animate(b,q[3],t+i*.7);
-      const dx=b.position.x-P3.x,dz=b.position.z-P3.z,d=Math.hypot(dx,dz);if(d<2.6&&q[3]!==5){const front=(-Math.sin(P3.yaw)*dx-Math.cos(P3.yaw)*dz)/d;const score=d*.45-front*3;if(front>.7&&score<best){best=score;P3.mark=i}}});
+      const dx=b.position.x-P3.x,dz=b.position.z-P3.z,d=Math.hypot(dx,dz);if(v.boss&&d<2.9&&q[3]!==5&&i!==COP){const front=(-Math.sin(P3.yaw)*dx-Math.cos(P3.yaw)*dz)/d;const score=d*.45-front*3;if(front>.7&&score<best){best=score;P3.mark=i}}});
     if(!o.ring){o.ring=new THREE.Mesh(new THREE.TorusGeometry(.42,.05,8,28),new THREE.MeshBasicMaterial({color:'#ff3b4e'}));o.ring.rotation.x=Math.PI/2;o.s.add(o.ring)}
     const mk=P3.mark!==null&&v.phase==='run'?o.bodies['g'+P3.mark]:null;o.ring.visible=!!mk;if(mk)o.ring.position.set(mk.position.x,.06,mk.position.z);
     const bb=document.querySelector('[data-b3=bust]');if(bb)bb.classList.toggle('dim',!mk);
     o.loot.forEach((l,i)=>{l.visible=v.items[i]!=='1';l.rotation.y=t});
+    // a red beam marks a fresh theft, but only for the detective
+    if(!o.beam){o.beam=new THREE.Mesh(new THREE.CylinderGeometry(.55,.55,3,20,1,true),new THREE.MeshBasicMaterial({color:'#ff2e4d',transparent:true,opacity:.4,side:THREE.DoubleSide,depthWrite:false}));o.s.add(o.beam)}
+    if(P3.hadGen!==v.gen){P3.hadGen=v.gen;P3.had=v.items;P3.beamAt=0}for(let i=0;i<LOOT.length;i++)if(v.items[i]==='1'&&P3.had[i]!=='1'){P3.beamK=i;P3.beamAt=now}P3.had=v.items;
+    o.beam.visible=!!(v.boss&&v.phase==='run'&&P3.beamAt&&now-P3.beamAt<5000);if(o.beam.visible)o.beam.position.set(LOOT[P3.beamK][2],1.5,LOOT[P3.beamK][3]);
     if(v.phase==='brief'&&v.at&&s){const q=s.e[v.ent];P3.x=q[0]/100;P3.z=q[1]/100;P3.face=q[2]/100}
   }
   prune(o,keep);
@@ -441,7 +461,8 @@ function phone3d(v,local,{btn,wait,next,over}){
       seek:()=>v.boss?`<i class="cross"></i><div class="hud"><p class="pill3"><b data-until="${local.until}"></b> sec</p><p class="pill3"><b id="shots3"></b> shots</p></div><div class="ctl">${stick}<div class="col3">${b3('shoot','Tag','class="stop round3"')}</div></div>`:v.found!==null?`<div class="hud"><p class="tip3">Found after ${v.found} seconds!</p></div>`:`<div class="hud"><p class="pill3"><b data-until="${local.until}"></b> sec</p><p class="tip3">Hold still. Drag to look around for the seeker.</p></div>`,
       show:()=>`<div class="hud"><p class="tip3">${v.boss?`${v.hid.filter(h=>h.found!==null).length} of ${v.hid.length} found`:v.found===null?`Never found! +${v.got} seconds`:`Found in ${v.found} seconds`}</p></div><div class="ctl">${next(v.last?'See the winner':'Next round')}</div>`,over},
     under:{
-      brief:()=>`<div class="hud"><p class="tip3" id="hint3">This is you. Steal treasures from the cases, but move like the other guests. They never run.</p></div><div class="ctl">${v.yes?wait('Waiting for the others'):btn('ready','I’m ready')}</div>`,
-      run:()=>`<div class="hud"><p class="pill3"><b data-until="${local.until}"></b> sec</p><p class="pill3" id="cash3"></p><p class="tip3" id="news3"></p></div><div class="ctl">${stick}<div class="col3">${b3('run','Run','class="alt"')}${b3('bust','Bust them','class="stop"')}${b3('steal','Steal','class="charge"')}</div></div>`,over}
+      brief:()=>`<div class="hud"><p class="tip3 role3"><b>${v.boss?'You’re the detective':'You’re the thief'}</b><br>${v.boss?`${v.many>1?v.many+' of these guests are thieves':'One of these guests is a thief'}. Walk around, watch for anyone acting strange, and arrest them.`:'This is you. Walk around and steal from the cases, but act like a normal guest. Guests stroll, stop and look at things. They never run.'}</p></div><div class="ctl">${v.yes?wait('Waiting for the others'):btn('ready','I’m ready')}</div>`,
+      run:()=>`<div class="hud"><p class="pill3"><b data-until="${local.until}"></b> sec</p><p class="pill3" id="cash3"></p><p class="tip3" id="news3"></p></div><div class="ctl">${stick}<div class="col3">${v.boss?b3('bust','Arrest','class="stop round3"'):b3('run','Run','class="alt"')+b3('steal','Steal','class="charge"')}</div></div>`,
+      show:()=>`<h2>${v.boss?(v.got?'Case closed':'They got away'):v.caught?'Busted!':v.cash?'Clean getaway':'You got away with nothing'}</h2><p>${v.boss?`+$${v.got}`:v.caught?`You lost $${v.cash}`:`+$${v.got}`}</p><p class="soft">Your total: $${v.score}</p>${next(v.last?'See the winner':'Trade roles')}`,over}
   };
 }
