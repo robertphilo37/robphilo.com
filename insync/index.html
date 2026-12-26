@@ -108,11 +108,54 @@ button.alt,.names span{background:var(--mid)}
 .lead{font-size:20px}
 .seat{white-space:nowrap}.seats.many{gap:.8vw}.many .seat{min-width:0;flex:1 1 0;padding-inline:.8vh;font-size:2.500vh;overflow:hidden;text-overflow:ellipsis}.many .seat b{display:block}
 .finds.many{grid-template-columns:repeat(2,minmax(0,1fr));width:88vw!important}.many b{font-size:3.400vh}
+/* second set of games */
+.lobby{grid-template-columns:minmax(0,1fr) 42vh;gap:3vw;padding:5vh 5vw}.lobby .qr{width:42vh}
+.menu{grid-template-columns:repeat(2,minmax(0,1fr));gap:2.600vh 2vw}.menu div{align-items:start;align-content:start;font-size:2.700vh}.menu b{font-size:3.600vh;line-height:1.100}
+.lobby .names span{padding:.7vh 1.800vh;font-size:3vh}
+body[data-g=know]{--bg:#a8285a;--deep:#5c0f2d;--mid:#c94a7a;--soft:#ffd3e2}
+body[data-g=bluff]{--bg:#43247f;--deep:#241048;--mid:#6440ad;--soft:#ddcbff}
+body[data-g=stakes]{--bg:#0b5b40;--deep:#053324;--mid:#17805c;--soft:#bfeed8}
+body[data-g=defuse]{--bg:#1c2026;--deep:#0c0e11;--mid:#3a4048;--soft:#b9c0ca}
+body[data-g=know] .ph button:not(.alt),body[data-g=defuse] .ph .mid>button:not(.alt){background:var(--star)}
+.quest{font-size:8vh;max-width:82vw;margin-inline:auto;text-wrap:balance}.reveal{color:var(--star);overflow-wrap:anywhere}
+.count{font-size:12vh;font-weight:700;line-height:1;margin-top:2vh}
+.stamp{display:inline-block;font-size:18vh;font-weight:700;line-height:1;padding:2vh 5vh;border:1.400vh solid;border-radius:4vh;color:#ff7a8a;transform:rotate(-6deg);margin-bottom:3vh;animation:stamp .3s ease-in}.stamp.yes{color:#7be3a4}
+@keyframes stamp{from{transform:rotate(-6deg) scale(2.600);opacity:0}}
+.dots{display:flex;gap:3vh;justify-content:center;margin-top:4vh}.dots i{width:5vh;height:5vh;border-radius:50%;background:var(--star);animation:dot .6s infinite alternate}.dots i:nth-child(2){animation-delay:.2s}.dots i:nth-child(3){animation-delay:.4s}
+@keyframes dot{to{transform:translateY(-3vh)}}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:1.600vh;width:min(76vw,136vh);margin:3vh auto 0}
+.opts div{background:var(--deep);border-radius:2vh;padding:1.500vh 2vh;font-size:4vh;min-height:10vh;display:flex;flex-direction:column;justify-content:center;line-height:1.150}
+.opts .right{background:var(--star);color:#053324}.opts .wrong{opacity:.55}.opts i{font-style:normal;font-size:2.500vh;font-weight:600;color:#111;border-radius:1vh;padding:.2vh 1.200vh;margin:0 .4vh}
+.opts+.names{margin-top:2vh}
+.chips{display:flex;flex-wrap:wrap;gap:3vh;justify-content:center;margin-top:5vh;font-size:3.400vh}.chips div{animation:drop .45s ease-out backwards}.chips b{color:var(--star)}
+.chips i{display:grid;place-items:center;width:19vh;height:19vh;border-radius:50%;border:1.800vh dashed #fff;outline:.8vh solid #053324;color:#111;font-style:normal;font-weight:700;font-size:4.600vh;margin:0 auto 1.500vh}
+.bomb{width:min(80vw,120vh)!important;margin:auto;background:#59616c;border-radius:5vh;padding:4vh;border:1vh solid #0c0e11;box-shadow:inset 0 1vh 0 #7b8591}
+.bomb::before{content:"";display:block;height:3.500vh;border-radius:1vh;margin-bottom:3vh;background:repeating-linear-gradient(-45deg,#ffd23f 0 4vh,#0c0e11 4vh 8vh)}
+.led{background:#16050a;color:#ff3b4e;border-radius:2vh;font-size:26vh;line-height:1.150;font-weight:700;font-variant-numeric:tabular-nums;text-shadow:0 0 3vh #ff3b4e88}.case{display:block;width:100%;margin-top:2vh}
+.boom{position:relative;height:52vh;margin-bottom:1vh;animation:shake .5s 3}.boom svg{height:52vh;margin:0 auto;display:block;animation:burst .5s cubic-bezier(.1,1.600,.4,1)}.boom b{position:absolute;inset:0;display:grid;place-items:center;font-size:9.500vh;color:#1c2026}
+@keyframes burst{from{transform:scale(.05)}}@keyframes shake{25%{transform:translate(2vh,-1vh)}50%{transform:translate(-2vh,1vh)}75%{transform:translate(1vh,2vh)}}
+.seat small{display:block;color:var(--soft);font-size:2.400vh}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.four{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.three button,.four button{padding:10px 4px}.four small{display:block;font-size:15px}
+.ph button.on{outline:4px solid var(--star)}
+.ph button.yes{background:#3ddc84;min-height:96px;font-size:30px}.ph button.no{background:#ff7a8a;min-height:96px;font-size:30px}
+.ph h2.q{font-size:25px}.vote p.soft{margin:0;font-size:15px}
+.ph section{width:100%;background:var(--deep);border-radius:20px;padding:14px 16px;text-align:left}.ph section.done{opacity:.55}.ph section h3{margin:0 0 10px;font-size:20px}.ph section h3 small{color:#3ddc84;font-size:15px}
+.ph .label{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 14px;background:#fff3e4;color:#1c2026;border-radius:12px;padding:10px 14px;font-size:16px}
+.ph button.wire{display:flex;align-items:center;gap:12px;background:none;color:var(--ink);padding:4px 0;min-height:46px;border-radius:8px}.wire i{flex:1;height:14px;border-radius:7px;box-shadow:inset 0 -4px 0 #0004}.wire span{width:62px;text-align:left}.ph button.snip{opacity:.5}.snip i{-webkit-mask:linear-gradient(90deg,#000 44%,transparent 44% 56%,#000 56%);mask:linear-gradient(90deg,#000 44%,transparent 44% 56%,#000 56%)}
+.keys{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.ph button.key{background:#fff3e4;color:#1c2026;padding:8px;min-height:0;aspect-ratio:1}.ph button.lit{background:#3ddc84;opacity:1}
+.ph button.bigbtn{display:block;width:170px;height:170px;border-radius:50%;margin:4px auto;font-size:28px;font-weight:700;box-shadow:0 8px 0 #0008}
+.screen{background:#16050a;color:#ffd23f;text-align:center;font-size:34px;font-weight:700;border-radius:12px;padding:10px;margin-bottom:10px}
+.sw{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}.ph .sw button{background:none;color:var(--ink);padding:0;font-size:16px}.sw i{display:block;position:relative;width:44px;height:78px;border-radius:12px;background:#3a4048;margin:0 auto 6px}.sw i::after{content:"";position:absolute;left:6px;right:6px;bottom:6px;height:34px;border-radius:8px;background:#ff7a59;transition:bottom .12s}.sw .up i::after{bottom:38px;background:#3ddc84}
+.ph .page{background:#fff3e4;color:#1c2026;font-size:17px}.page ol,.page ul{margin:8px 0 0;padding-left:22px}.page li{margin-bottom:8px}.page table{width:100%;margin-top:10px;border-collapse:collapse;text-align:center}.page td,.page th{border:2px solid #1c2026;padding:8px 4px}.page td{font-size:24px;font-weight:700}
+.cols{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px}.cols div{border:2px solid #1c2026;border-radius:12px;display:grid;justify-items:center;padding:6px}.cols svg{width:46px;height:46px}
+.wl{display:grid;grid-template-columns:84px 1fr;gap:8px;border-top:2px solid #1c202633;padding:8px 0;margin-top:6px;font-size:15px}
 </style></head><body><div id="app"><div class="ph"><div class="mid"><h1>In Sync</h1><p class="soft">Loading</p></div></div></div>
 <script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
-<script src="answers.js?v=3"></script>
-<script src="games.js?v=3"></script>
+<script src="answers.js?v=4"></script>
+<script src="games.js?v=4"></script>
+<script src="content.js?v=4"></script>
+<script src="more.js?v=4"></script>
 <script>
 {
 const app=document.getElementById('app');
@@ -126,10 +169,14 @@ const ICON={
   sync:'<svg viewBox="0 0 48 48"><rect x="5" y="12" width="20" height="28" rx="4" fill="#ff7a59" transform="rotate(-12 15 26)"/><rect x="23" y="12" width="20" height="28" rx="4" fill="#ffd166" transform="rotate(12 33 26)"/><rect x="14" y="8" width="20" height="28" rx="4" fill="#fff3e4"/><path d="M20 22h8" stroke="#3a1035" stroke-width="4" stroke-linecap="round"/></svg>',
   dial:'<svg viewBox="0 0 48 48"><path d="M3 36a21 21 0 0 1 42 0z" fill="#fff3e4"/><path d="M24 36L27 15.200A21 21 0 0 1 39 21.200z" fill="#ffd166"/><path d="M24 36L34 18" stroke="#f0503f" stroke-width="4" stroke-linecap="round"/><circle cx="24" cy="36" r="5" fill="#2b8c94"/></svg>',
   rare:'<svg viewBox="0 0 48 48"><path d="M14 8h20l10 12-20 22L4 20z" fill="#6db8ff"/><path d="M14 8l-1 12h22L34 8zM13 20l11 22 11-22z" fill="#cfe6ff"/><path d="M24 8l-11 12h22z" fill="#fff"/></svg>',
-  age:'<svg viewBox="0 0 48 48"><path d="M6 26h36v16H6z" fill="#fff3e4"/><path d="M6 26h36v5c-3 4-6 4-9 0-3 4-6 4-9 0-3 4-6 4-9 0-3 4-6 4-9 0z" fill="#ff8fc0"/><path d="M15 15v11M24 15v11M33 15v11" stroke="#5fd4c4" stroke-width="4"/><path d="M15 5c4 5 2 8 0 8s-4-3 0-8zM24 5c4 5 2 8 0 8s-4-3 0-8zM33 5c4 5 2 8 0 8s-4-3 0-8z" fill="#ffd166"/></svg>'};
+  age:'<svg viewBox="0 0 48 48"><path d="M6 26h36v16H6z" fill="#fff3e4"/><path d="M6 26h36v5c-3 4-6 4-9 0-3 4-6 4-9 0-3 4-6 4-9 0-3 4-6 4-9 0z" fill="#ff8fc0"/><path d="M15 15v11M24 15v11M33 15v11" stroke="#5fd4c4" stroke-width="4"/><path d="M15 5c4 5 2 8 0 8s-4-3 0-8zM24 5c4 5 2 8 0 8s-4-3 0-8zM33 5c4 5 2 8 0 8s-4-3 0-8z" fill="#ffd166"/></svg>',
+  know:'<svg viewBox="0 0 48 48"><circle cx="17" cy="17" r="9" fill="#ffd166"/><path d="M2 42c0-20 30-20 30 0z" fill="#ffd166"/><path d="M46 13c0-11-18-11-18 0 0 5 5 7 9 12 4-5 9-7 9-12z" fill="#ff5f7e"/></svg>',
+  bluff:'<svg viewBox="0 0 48 48"><path d="M5 10c12 5 26 5 38 0 2 18-6 31-19 31S3 28 5 10z" fill="#c79bff"/><path d="M12 20c3-3 7-3 9 1-3 2-6 2-9-1zM36 20c-3-3-7-3-9 1 3 2 6 2 9-1z" fill="#2a1450"/><path d="M15 30c6 5 12 4 18-2" fill="none" stroke="#2a1450" stroke-width="3" stroke-linecap="round"/></svg>',
+  stakes:'<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="20" fill="#e5394a"/><g stroke="#fff" stroke-width="7"><path d="M24 4v7M24 37v7M4 24h7M37 24h7M10 10l5 5M33 33l5 5M38 10l-5 5M15 33l-5 5"/></g><circle cx="24" cy="24" r="12" fill="#fff3e4"/><path d="M24 17l5 7-5 7-5-7z" fill="#e5394a"/></svg>',
+  defuse:'<svg viewBox="0 0 48 48"><circle cx="21" cy="29" r="16" fill="#3a4048"/><path d="M11 24a11 11 0 0 1 8-7" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" opacity=".6"/><path d="M31 17l4-4c3-3 5 0 8-3" stroke="#d9b98a" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M42 2l1.500 4.500L48 8l-4.500 1.500L42 14l-1.500-4.500L36 8l4.500-1.500z" fill="#ffd23f"/></svg>'};
 let last='';
 const times=()=>{const f=(sel,fn)=>document.querySelectorAll(sel).forEach(e=>{const t=String(fn(e));if(e.textContent!==t)e.textContent=t});
-  f('[data-until]',e=>Math.max(0,Math.ceil((e.dataset.until-Date.now())/1000)));f('[data-since]',e=>clock(Math.max(0,(Date.now()-e.dataset.since)/1000)))};
+  f('[data-until]',e=>Math.max(0,Math.ceil((e.dataset.until-Date.now())/1000)));f('[data-left]',e=>clock(Math.max(0,Math.ceil((e.dataset.left-Date.now())/1000))));f('[data-since]',e=>clock(Math.max(0,(Date.now()-e.dataset.since)/1000)))};
 setInterval(times,100);
 // Moves the Rare Find dive from the clock alone, so a redraw or a slow frame never throws it off.
 const rang=new Set();
@@ -182,7 +229,7 @@ function view(g,p){
 // ---------- TV ----------
 let audio;
 const tone=(f,at,len,type='sine')=>{const o=audio.createOscillator(),v=audio.createGain(),t=audio.currentTime+at;o.type=type;o.frequency.value=f;v.gain.setValueAtTime(.18,t);v.gain.exponentialRampToValueAtTime(.001,t+len);o.connect(v).connect(audio.destination);o.start(t);o.stop(t+len)};
-const sound=s=>{if(!audio||!s)return;try{if(s==='play')tone(520,0,.25);if(s==='tick')tone(760,0,.1);if(s==='bad'){tone(200,0,.4,'sawtooth');tone(140,.2,.6,'sawtooth')}if(s==='win')[523,659,784,1047].forEach((f,i)=>tone(f,i*.12,.35))}catch{}};
+const sound=s=>{if(!audio||!s)return;try{if(s==='play')tone(520,0,.25);if(s==='tick')tone(760,0,.1);if(s==='good'){tone(660,0,.15);tone(990,.12,.25)}if(s==='boom'){tone(90,0,1.4,'sawtooth');tone(60,0,1.8,'square');tone(45,.1,2,'sawtooth')}if(s==='bad'){tone(200,0,.4,'sawtooth');tone(140,.2,.6,'sawtooth')}if(s==='win')[523,659,784,1047].forEach((f,i)=>tone(f,i*.12,.35))}catch{}};
 function connect(url,ms){return new Promise((ok,no)=>{
   const c=mqtt.connect(url,{clientId:'insync_'+rand(12),keepalive:20,reconnectPeriod:1500,connectTimeout:ms});
   const t=setTimeout(()=>{c.end(true);no(new Error('timeout'))},ms);
@@ -209,7 +256,7 @@ async function tv(){
     if(m.t==='hi')hello(g,m);else sound(act(g,m));if(m.t!=='draft')push()});
   let beep=0;
   setInterval(()=>{const G=GAMES[g.game],s=G&&g.phase!=='lobby'&&G.tick(g);if(s){sound(s);push()}
-    if(g.game==='rare'&&g.phase==='ask'){const left=Math.ceil((g.until-Date.now())/1000);if(left<=5&&left>0&&left!==beep)sound('tick');beep=left}},200);
+    if((g.game==='rare'&&g.phase==='ask')||(G&&G.counts===g.phase)||(g.game==='defuse'&&g.phase==='run')){const left=Math.ceil((g.until-Date.now())/1000);if(left<=(g.game==='defuse'?30:5)&&left>0&&left!==beep)sound('tick');beep=left}},200);
   setInterval(push,3000);push();dive();
 }
 function draw(g,room,url,qr){
@@ -241,11 +288,11 @@ async function phone(room,name){
   };
   c.on('connect',()=>c.subscribe(topic(room,'p/'+id),{qos:0},hi));
   c.on('message',(_,b)=>{heard=Date.now();try{v=JSON.parse(b)}catch{return}
-    const k=v.phase+v.n;if(k!==prev&&navigator.vibrate&&(v.phase==='pause'||v.phase==='ask'||(v.boss&&['clue','peek'].includes(v.phase))))navigator.vibrate(150);prev=k;show()});
+    const k=v.phase+v.n;if(k!==prev&&navigator.vibrate&&(v.phase==='show'&&v.game==='defuse'||v.phase==='pause'||v.phase==='ask'||(v.boss&&['clue','peek'].includes(v.phase))))navigator.vibrate(150);prev=k;show()});
   setInterval(()=>{if(!document.hidden)hi();if(Date.now()-heard>12000)say(v?'Reconnecting to the TV':'Can’t find that room')},3000);
   addEventListener('visibilitychange',()=>{if(!document.hidden){heard=Date.now();c.connected?hi():c.reconnect()}});
   app.onclick=e=>{const b=e.target.closest('[data-t]');if(!b||b.disabled||!c.connected)return;
-    const d=b.dataset,o={t:d.t};if(d.card)o.card=+d.card;if(d.game)o.game=d.game;if(d.id2)o.id2=d.id2;if(d.ok)o.ok=d.ok==='1';
+    const d=b.dataset,o={t:d.t};if(d.card)o.card=+d.card;if(d.game)o.game=d.game;if(d.id2)o.id2=d.id2;if(d.ok)o.ok=d.ok==='1';if(d.k)o.k=+d.k;if(d.i)o.i=+d.i;
     if(d.t==='clue'||d.t==='answer'){o.val=d.val||local.text.trim();if(d.sure)o.sure=true;if(!o.val)return}
     if(d.t==='aim')o.val=Math.round(local.aim);
     clearTimeout(draftTimer);send(o);if(d.t==='play')b.disabled=true};
@@ -288,6 +335,7 @@ function hand(v,local){
       run:()=>v.boss?`<p class="soft">You are</p><p class="big">${v.num}</p>${btn('stop','They got it','class="stop"')}${btn('giveup','Give up on this one','class="alt"')}`:'<h2>Ask away</h2><p class="soft">Yes-or-no questions only. Say the exact number to stop the clock.</p>',
       who:()=>v.boss?`<h2>Who got it?</h2><div class="full">${v.others.map(o=>btn('who',esc(o.name),`data-id2="${esc(o.id)}"`)).join('')}${btn('resume','Oops, keep the clock going','class="alt"')}</div>`:`<h2>${v.time}</h2>${wait(esc(v.who)+' is picking who got it')}`,
       show:()=>`<p class="big">${v.num}</p><h2>${v.got?'Solved in '+v.time:'Nobody got it'}</h2>${next(v.last?'See the winner':'Next round')}${v.boss&&v.got?btn('resume','Oops, keep the clock going','class="alt"'):''}`,over}};
+  Object.assign(M,morePhone(v,local,{btn,wait,next,over,again}));
   const bar=`<div class="bar"><strong>${esc(v.name)}</strong>${v.game==='sync'?`<span class="pips">${pips(v.lives,heart,'lives')}&nbsp;${pips(v.stars,star,'stars')}</span>`:`<span class="soft">${v.game?GAMES[v.game].name:''}</span>`}</div>`;
   const opts=v.cap&&!['lobby','over'].includes(v.phase)?`<details><summary>Game options</summary>${v.skip&&!['show','dive'].includes(v.phase)?btn('skip','Skip this turn','class="alt"'):''}${v.away.length?btn('drop','Remove '+esc(v.away.join(', ')),'class="alt"'):''}${btn('reset','End game','class="alt"')}</details>`:'';
   return `<div class="ph">${bar}<div class="mid">${M[v.game][v.phase]()}</div>${opts}</div>`;
@@ -304,7 +352,7 @@ function home(room){
     if(!n)return $('err').textContent='Enter your name.';phone(r,n)};
 }
 const h=location.hash.slice(1);
-if(!window.mqtt||!window.qrcode||typeof GAMES==='undefined'||typeof RARE==='undefined')app.innerHTML='<div class="ph"><div class="mid"><h2>Couldn’t load the game</h2><p class="soft">Check your internet and reload.</p></div></div>';
+if(!window.mqtt||!window.qrcode||typeof GAMES==='undefined'||typeof RARE==='undefined'||typeof morePhone==='undefined'||typeof KNOW==='undefined')app.innerHTML='<div class="ph"><div class="mid"><h2>Couldn’t load the game</h2><p class="soft">Check your internet and reload.</p></div></div>';
 else if(h==='tv')tv();else home(/^[A-Z]{5}$/i.test(h)?h.toUpperCase():'');
 addEventListener('hashchange',()=>location.reload());
 }

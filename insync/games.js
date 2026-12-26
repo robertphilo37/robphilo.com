@@ -39,7 +39,7 @@ const star='<svg viewBox="0 0 24 24" fill="#ffd166"><path d="M12 1.500l3.200 6.8
 const pips=(n,svg,word)=>`<span class="pips" aria-label="${n} ${word}">${n?svg.repeat(n):'0 '+word}</span>`;
 const REWARD={2:'stars',3:'lives',5:'stars',6:'lives',8:'stars',9:'lives'};
 const sync={
-  name:'In Sync',min:2,blurb:'Play your cards in order without talking',
+  name:'In Sync',min:2,blurb:'Play cards in order, no talking',
   begin(g){const n=inn(g).length;Object.assign(g,{level:1,lives:Math.min(5,n),stars:1,top:{2:12,3:10,4:8,5:7,6:6}[n]||5});this.deal(g)},
   deal(g){const d=shuffle(Array.from({length:100},(_,i)=>i+1));inn(g).forEach(p=>p.hand=d.splice(0,g.level).sort((a,b)=>a-b));g.pile=[];g.out=[];g.msg='';go(g,'ready')},
   pause(g,ms){go(g,'pause');g.until=NOW()+ms},
@@ -105,7 +105,7 @@ function dialSvg({target=null,needles=[],cover=false}){
   <path d="M224 240a26 26 0 0 1 52 0z" fill="#ff7a59"/></svg>`;
 }
 const dial={
-  name:'On the Dial',min:2,blurb:'Give a clue, find the hidden spot on the scale',
+  name:'On the Dial',min:2,blurb:'Give a clue, find the hidden spot',
   begin(g){const n=inn(g).length;g.team=0;g.shown=0;inn(g).forEach(p=>p.score=0);turnsFor(g,n<3?3:n<5?2:1);nextTurn(g,g=>this.round(g))},
   round(g){g.scale=deck('dial-2',SCALES.length);g.target=3+Math.floor(Math.random()*95);g.clue='';g.swaps=3;inn(g).forEach(p=>{p.v=null;p.got=null});go(g,'clue')},
   guessers:g=>inn(g).filter(p=>p!==boss(g)),
@@ -187,7 +187,7 @@ function diveScene(g){
     </div><div class="gauge"><b data-depth>0</b> ft</div></div>`;
 }
 const rare={
-  name:'Rare Find',min:2,blurb:'Name something nobody else would think of',
+  name:'Rare Find',min:2,blurb:'Name what nobody else will',
   begin(g){g.round=0;inn(g).forEach(p=>p.score=0);this.ask(g)},
   ask(g){g.round++;g.q=deck('rare',RARE.length);inn(g).forEach(p=>{p.ans='';p.res=null;p.votes={};p.help=null});go(g,'ask');g.until=NOW()+ASK},
   act(g,p,m){
@@ -238,7 +238,7 @@ const rare={
 // ---------- Act My Age ----------
 const CAP=180;
 const age={
-  name:'Act My Age',min:2,blurb:'Ask yes-or-no questions to guess the secret age, fast',
+  name:'Act My Age',min:2,blurb:'Guess the secret age, fast',
   begin(g){const n=inn(g).length;g.results=[];turnsFor(g,n<3?3:n<5?2:1);nextTurn(g,g=>this.round(g))},
   round(g){g.num=Math.floor(Math.random()*101);g.secs=0;go(g,'peek')},
   act(g,p,m){
