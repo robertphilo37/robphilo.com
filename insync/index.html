@@ -109,6 +109,7 @@ button.alt,.names span{background:var(--mid)}
 .seat{white-space:nowrap}.seats.many{gap:.8vw}.many .seat{min-width:0;flex:1 1 0;padding-inline:.8vh;font-size:2.500vh;overflow:hidden;text-overflow:ellipsis}.many .seat b{display:block}
 .finds.many{grid-template-columns:repeat(2,minmax(0,1fr));width:88vw!important}.many b{font-size:3.400vh}
 /* second set of games */
+.rejoin{position:fixed;right:3vw;bottom:4vh;width:24vh;text-align:center;font-size:2.200vh;line-height:1.35}.rejoin .qr{width:20vh;padding:1.200vh;border-radius:1.600vh;margin:0 auto 1vh}.rejoin b{font-size:3.400vh;letter-spacing:.08em}
 .lobby{grid-template-columns:minmax(0,1fr) 42vh;gap:3vw;padding:5vh 5vw}.lobby .qr{width:42vh}
 .menu{grid-template-columns:repeat(2,minmax(0,1fr));gap:2.600vh 2vw}.menu div{align-items:start;align-content:start;font-size:2.700vh}.menu b{font-size:3.600vh;line-height:1.100}
 .lobby .names span{padding:.7vh 1.800vh;font-size:3vh}
@@ -183,15 +184,15 @@ body:not(.in3d) #tools3{display:none}body.in3d{overflow:hidden;overscroll-behavi
 </style></head><body><div id="app"><div class="ph"><div class="mid"><h1>In Sync</h1><p class="soft">Loading</p></div></div></div>
 <script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
-<script src="answers.js?v=13"></script>
-<script src="games.js?v=13"></script>
-<script src="content.js?v=13"></script>
-<script src="more.js?v=13"></script>
-<script src="party.js?v=13"></script>
-<script src="house.js?v=13"></script>
-<script src="office.js?v=13"></script>
-<script src="maps.js?v=13"></script>
-<script src="world3d.js?v=13"></script>
+<script src="answers.js?v=14"></script>
+<script src="games.js?v=14"></script>
+<script src="content.js?v=14"></script>
+<script src="more.js?v=14"></script>
+<script src="party.js?v=14"></script>
+<script src="house.js?v=14"></script>
+<script src="office.js?v=14"></script>
+<script src="maps.js?v=14"></script>
+<script src="world3d.js?v=14"></script>
 <script>
 {
 const app=document.getElementById('app');
@@ -257,7 +258,8 @@ function act(g,m){ // returns a sound name, or nothing
 }
 function hello(g,m){
   let p=byId(g,m.id);
-  if(!p){if(g.players.length>=8)return;p={id:m.id,in:false,yes:false};g.players.push(p)}
+  if(!p){if(g.players.length>=8){const i=g.players.findIndex(q=>!isHere(q)&&(!q.in||idle(g)));if(i<0)return;g.players.splice(i,1)} // someone who left gives up their spot
+    p={id:m.id,in:false,yes:false};g.players.push(p)}
   p.name=String(m.name||'Player').slice(0,14);p.seen=Date.now();
 }
 function view(g,p){
@@ -280,14 +282,19 @@ async function tv(){
   awake();if(location.hash!=='#tv')history.replaceState(null,'','#tv');
   paint('<div class="ph"><div class="mid"><h1>Game night</h1><p class="soft">Opening a room</p></div></div>');
   let saved=store.get('insync-tv');if(saved&&(Date.now()-saved.at>18e5||!('game' in saved.g)))saved=null;
+  if(saved&&saved.g.phase==='over')toLobby(saved.g);        // reopening after a finished game starts at the QR code
   let room=saved&&saved.room,g=saved?saved.g:fresh(),c;
   const order=Object.keys(RELAYS).sort((a,b)=>(b===(room||'')[0])-(a===(room||'')[0])||(b==='Z')-(a==='Z'));
   for(const k of order){try{c=await connect(RELAYS[k],7000);if(!room||room[0]!==k)room=k+rand(4);break}catch{}}
   if(!c){paint('<div class="ph"><div class="mid"><h2>Can’t connect</h2><p class="soft">Check the TV’s internet, then try again.</p><button id="again">Try again</button></div></div>');document.getElementById('again').onclick=()=>location.reload();return}
   const url=location.origin+location.pathname+'#'+room;
   const q=qrcode(0,'M');q.addData(url);q.make();const qr=q.createSvgTag({cellSize:4,margin:0,scalable:true});
+  let active=saved?saved.at:Date.now();                     // the last time any phone was here
   const push=()=>{
-    store.set('insync-tv',{room,g,at:Date.now()});
+    if(g.players.some(isHere))active=Date.now();
+    else if(g.phase!=='lobby'&&Date.now()-active>(g.phase==='over'?6e4:18e4))toLobby(g); // everyone left: back to the QR code
+    if(g.phase==='lobby')g.players=g.players.filter(p=>Date.now()-p.seen<6e4);
+    store.set('insync-tv',{room,g,at:active});
     if(c.connected)g.players.forEach(p=>c.publish(topic(room,'p/'+p.id),JSON.stringify(view(g,p))));
     draw(g,room,url,qr);
   };
@@ -298,6 +305,7 @@ async function tv(){
   let beep=0;
   setInterval(()=>{const G=GAMES[g.game],s=G&&g.phase!=='lobby'&&G.tick(g);if(s){sound(s);push()}
     if((g.game==='rare'&&g.phase==='ask')||(G&&G.counts===g.phase)||(g.game==='defuse'&&g.phase==='run')){const left=Math.ceil((g.until-Date.now())/1000);if(left<=(g.game==='defuse'?30:5)&&left>0&&left!==beep)sound('tick');beep=left}},200);
+  addEventListener('keydown',e=>{if(g.phase==='over'&&(e.key==='Enter'||e.key===' ')){toLobby(g);push()}}); // OK on the remote
   setInterval(push,3000);push();dive();
   const live=()=>{const G=GAMES[g.game];const on=G&&G.frame&&g.phase!=='over'&&g.phase!=='lobby';if(!(on&&G.three))hide3();if(on)G.frame(g);requestAnimationFrame(live)};live();
 }
@@ -309,7 +317,7 @@ function draw(g,room,url,qr){
   const G=GAMES[g.game],staged=G.staged&&g.phase!=='over';
   const fresh=paint(`<div class="tv ${staged?(G.three?'staged tv3d':'staged'):''} ${G.bad&&G.bad(g)?'bad':''} ${G.noSeats&&G.noSeats(g)?'full':''}"><div class="top"><span>${G.name}</span><span>${G.side(g)}</span></div>
     <div class="table"><div>${G.tv(g)}</div></div>
-    <div class="seats ${inn(g).length>5?'many':''}">${g.phase==='over'&&g.game!=='sync'||staged||G.noSeats&&G.noSeats(g)?'':inn(g).map(p=>`<div class="seat ${p.yes?'ok':''} ${isHere(p)?'':'away'}"${g.game==='dial'&&g.phase==='show'?` style="box-shadow:inset 0 -.8vh ${color(g,p)}"`:''}>${esc(p.name)} ${G.seat(g,p)}</div>`).join('')}</div></div>`,g.game);
+    <div class="seats ${inn(g).length>5?'many':''}">${g.phase==='over'&&g.game!=='sync'||staged||G.noSeats&&G.noSeats(g)?'':inn(g).map(p=>`<div class="seat ${p.yes?'ok':''} ${isHere(p)?'':'away'}"${g.game==='dial'&&g.phase==='show'?` style="box-shadow:inset 0 -.8vh ${color(g,p)}"`:''}>${esc(p.name)} ${G.seat(g,p)}</div>`).join('')}</div>${g.phase==='over'?`<div class="rejoin"><div class="qr">${qr}</div><p><b>${room}</b><br>Scan to join, or press OK on the remote for all games</p></div>`:''}</div>`,g.game);
   if(fresh&&staged)G.frame(g,true);
 }
 
