@@ -69,38 +69,61 @@ GAMES.bluff={
 };
 
 // ---------- Higher Stakes ----------
-const HANDS=8,THINK=45000,BETS=[[.1,'10%'],[.25,'25%'],[.5,'Half'],[1,'All in']];
+// Two rounds of four questions. There are four sizes of bet, and each can be used once a round.
+// Round 1: see the question, then bet. Round 2: see only the four themes, and place all four bets up front.
+const HANDS=4,THINK=45000,PLAN=90000,PAYDAY=100,BETS=[[.1,'10%'],[.25,'25%'],[.5,'Half'],[1,'All in']];
 const stake=(p,k)=>Math.max(5,Math.round(p.bank*BETS[k][0]/5)*5);
+/** A question nobody here has seen, from one theme or from any theme but these. */
+function trivia(ok){
+  let used=store.get('used-stakes')||[];const all=TRIVIA.map((_,i)=>i).filter(i=>ok(TRIVIA[i][0]));let left=all.filter(i=>!used.includes(i));
+  if(!left.length){used=used.filter(i=>!all.includes(i));left=all}const i=pick(left);used.push(i);store.set('used-stakes',used);return i;
+}
 GAMES.stakes={
   name:'Higher Stakes',min:2,blurb:'Bet on your own trivia answers',counts:'bet',
-  begin(g){g.round=0;inn(g).forEach(p=>p.bank=100);this.ask(g)},
-  ask(g){g.round++;g.q=deck('stakes',TRIVIA.length);g.opts=shuffle(TRIVIA[g.q].slice(2));inn(g).forEach(p=>{p.pick=null;p.bet=null;p.got=0});go(g,'bet');g.until=NOW()+THINK},
-  final:g=>g.round>=HANDS,
+  begin(g){g.half=1;g.round=0;inn(g).forEach(p=>{p.bank=100;p.spent=[];p.plan=[]});g.themes=[];this.ask(g)},
+  ask(g){
+    g.round++;if(g.half===1){g.q=trivia(c=>!g.themes.includes(c));g.themes.push(TRIVIA[g.q][0])}else g.q=g.qs[g.round-1];
+    g.opts=shuffle(TRIVIA[g.q].slice(2));inn(g).forEach(p=>{p.pick=null;p.bet=g.half===2?p.plan[g.round-1]:null;p.got=0});go(g,'bet');g.until=NOW()+THINK},
+  themesFor(g){
+    g.half=2;g.round=0;g.qs=[];const seen=[...g.themes];g.themes=[];
+    while(g.qs.length<HANDS){const q=trivia(c=>c!=='Random'&&!g.themes.includes(c)&&!seen.includes(c));g.qs.push(q);g.themes.push(TRIVIA[q][0])}
+    inn(g).forEach(p=>{p.bank+=PAYDAY;p.spent=[];p.plan=[null,null,null,null]});go(g,'plan');g.until=NOW()+PLAN},
+  fill(p){const left=[0,1,2,3].filter(k=>!p.plan.includes(k));p.plan=p.plan.map(k=>k===null?left.shift():k)},
+  final:g=>g.half===2&&g.round>=HANDS,
   act(g,p,m){
-    if(g.phase==='bet'&&!p.yes&&m.n===g.n){
-      if(m.t==='pick'&&g.opts[m.k]!==undefined){p.pick=m.k;return}
-      if(m.t==='bet'&&p.pick!==null&&BETS[m.k]){p.bet=m.k;p.yes=true;return 'tick'}
+    if(m.n!==g.n)return;
+    if(g.phase==='plan'&&!p.yes){
+      if(m.t==='plan'){const i=Math.floor(m.k/4),b=m.k%4;if(!(i>=0&&i<4&&b>=0))return;const was=p.plan.indexOf(b),old=p.plan[i];if(was===i){p.plan[i]=null;return}if(was>=0)p.plan[was]=old;p.plan[i]=b;return}
+      if(m.t==='lock'&&p.plan.every(k=>k!==null)){p.yes=true;return 'tick'}
     }
-    if(g.phase==='show'&&m.t==='next'&&m.n===g.n){if(this.final(g)){go(g,'over');return 'win'}this.ask(g);return 'tick'}
+    if(g.phase==='bet'&&!p.yes){
+      if(m.t==='pick'&&g.opts[m.k]!==undefined){p.pick=m.k;return}
+      if(g.half===1&&m.t==='bet'&&p.pick!==null&&BETS[m.k]&&!p.spent.includes(m.k)){p.bet=m.k;p.yes=true;return 'tick'}
+      if(g.half===2&&m.t==='lock'&&p.pick!==null){p.yes=true;return 'tick'}
+    }
+    if(g.phase==='show'&&m.t==='next'){if(this.final(g)){go(g,'over');return 'win'}if(g.round>=HANDS){this.themesFor(g);return 'win'}this.ask(g);return 'tick'}
   },
-  skip(g){if(g.phase==='bet')this.close(g)},
-  close(g){const x=this.final(g)?2:1;inn(g).forEach(p=>{if(p.pick===null){p.got=0;return}if(p.bet===null)p.bet=0;const right=g.opts[p.pick]===TRIVIA[g.q][2],s=stake(p,p.bet);p.risk=s;p.got=right?s*x:-s});go(g,'lock');g.until=NOW()+4000},
+  skip(g){if(g.phase==='bet')this.close(g);if(g.phase==='plan')this.plans(g)},
+  plans(g){inn(g).forEach(p=>this.fill(p));this.ask(g)},
+  // Running out of time still uses up a bet: the smallest one left
+  close(g){inn(g).forEach(p=>{if(p.bet===null||p.bet===undefined)p.bet=[0,1,2,3].find(k=>!p.spent.includes(k))??0;p.spent.push(p.bet);const s=stake(p,p.bet);p.risk=s;p.got=p.pick===null?0:g.opts[p.pick]===TRIVIA[g.q][2]?s:-s});go(g,'lock');g.until=NOW()+4000},
   tick(g){
+    if(g.phase==='plan'&&(allYes(g)||NOW()>g.until+500)){this.plans(g);return 'play'}
     if(g.phase==='bet'&&(allYes(g)||NOW()>g.until+500)){this.close(g);return 'play'}
     if(g.phase==='lock'&&NOW()>g.until){inn(g).forEach(p=>{p.bust=p.bank+p.got<10;p.bank=Math.max(10,p.bank+p.got)});const up=inn(g).some(p=>p.got>0);go(g,'show');return up?'win':'bad'}
   },
-  view(g,p){const o=g.phase==='show';return {cat:TRIVIA[g.q][0],q:TRIVIA[g.q][1],opts:g.opts,pick:p.pick,yes:p.yes,bank:p.bank,bets:BETS.map((b,k)=>[b[1],stake(p,k)]),risk:p.risk,double:this.final(g),left:g.until-NOW(),got:o?p.got:null,bust:o&&p.bust,right:o?TRIVIA[g.q][2]:'',last:this.final(g),rows:g.phase==='over'?ranked(g,'bank',p=>'$'+p.bank):null,note:g.phase==='over'?winner(g,'bank'):''}},
-  side:g=>g.phase==='over'?'':this_final(g)?'Last question: wins pay double':`Question ${g.round} of ${HANDS}`,
+  view(g,p){const o=g.phase==='show',on=g.phase!=='plan';return {cat:on?TRIVIA[g.q][0]:'',q:on?TRIVIA[g.q][1]:'',opts:on?g.opts:[],pick:p.pick,yes:p.yes,bank:p.bank,half:g.half,bets:BETS.map((b,k)=>[b[1],stake(p,k),p.spent.includes(k)]),bet:p.bet,plan:p.plan,themes:g.half===2?g.themes:[],risk:p.risk,left:g.until-NOW(),got:o?p.got:null,bust:o&&p.bust,right:o?TRIVIA[g.q][2]:'',last:this.final(g),turn:g.half===1&&g.round>=HANDS,rows:g.phase==='over'?ranked(g,'bank',p=>'$'+p.bank):null,note:g.phase==='over'?winner(g,'bank'):''}},
+  side:g=>g.phase==='over'?'':g.phase==='plan'?'Round 2':`Round ${g.half}, question ${g.round} of ${HANDS}`,
   seat:(g,p)=>`<b>$${p.bank}</b>`,
   tv(g){
     if(g.phase==='over')return overTv(g,winner(g,'bank'),ranked(g,'bank',p=>'$'+p.bank));
+    if(g.phase==='plan')return `<p class="big">Round 2: bet first</p><p class="msg">Match each bet to a theme before you see the questions. Everyone gets an extra $${PAYDAY}.</p><div class="opts themes">${g.themes.map((t,i)=>`<div><b>${i+1}. ${esc(t)}</b></div>`).join('')}</div><p class="count" data-until="${g.until}"></p>`;
     const t=TRIVIA[g.q],show=g.phase==='show';
     const opts=`<div class="opts">${g.opts.map((o,i)=>`<div class="${show?(o===t[2]?'right':'wrong'):''}"><b>${esc(o)}</b>${show?`<span>${inn(g).filter(p=>p.pick===i).map(p=>`<i style="background:${color(g,p)}">${esc(p.name)}</i>`).join('')}</span>`:''}</div>`).join('')}</div>`;
     if(g.phase==='lock')return `<p class="big">The bets are in</p><div class="chips">${inn(g).map((p,i)=>`<div style="animation-delay:${i*.35}s"><i style="background:${color(g,p)}">$${p.pick===null?0:p.risk}</i>${esc(p.name)}${p.pick!==null&&p.bet===3?'<br><b>All in!</b>':''}</div>`).join('')}</div>`;
     return `<p class="msg soft">${esc(t[0])}</p><p class="big quest">${esc(t[1])}</p>${opts}${show?`<div class="names mid">${inn(g).map(p=>`<span>${esc(p.name)} ${p.got<0?'−$'+-p.got:'+$'+p.got}</span>`).join('')}</div>`:`<p class="count" data-until="${g.until}"></p>`}`;
   }
 };
-const this_final=g=>GAMES.stakes.final(g);
 
 // ---------- Defuse It ----------
 const WIRE={red:'#e5394a',blue:'#3f7df0',yellow:'#ffd23f',white:'#f5f5f5',green:'#37b26c'},WIRES=Object.keys(WIRE);
@@ -217,9 +240,10 @@ function morePhone(v,local,{btn,wait,next,over,again}){
       drum:()=>'<h2>That was…</h2><p class="soft">Watch the TV</p>',
       show:()=>`<h2>${v.boss?(v.got?`You fooled ${v.got===1?'someone':v.got+' people'}`:'They saw right through you'):!v.called?'No vote this time':v.got?'Good call':'They got you'}</h2><p class="soft">It was ${v.truth?'true':'a bluff'}.</p><p>${esc(v.fact)}</p>${next(v.last?'See the winner':'Next round')}`,over},
     stakes:{
-      bet:()=>v.yes?`<h2>Bet’s in</h2><p>${esc(v.opts[v.pick])}</p>${wait('Waiting for the others')}`:`<p class="lead"><span data-until="${local.until}"></span> seconds, $${v.bank} in the bank</p><h2 class="q">${esc(v.q)}</h2><div class="full">${v.opts.map((o,k)=>btn('pick',esc(o),chosen(v.pick===k,`data-k="${k}"`))).join('')}<p class="soft">${v.pick===null?'Pick an answer, then bet on it':v.double?'How sure are you? Wins pay double.':'How sure are you?'}</p><div class="four">${v.bets.map(([l,n],k)=>btn('bet',`${l}<small>$${n}</small>`,`data-k="${k}" ${v.pick===null?'disabled':''}`)).join('')}</div></div>`,
+      plan:()=>v.yes?`<h2>Your bets are in</h2><div class="full">${v.themes.map((t,i)=>`<p>${esc(t)}: <b>${BETS[v.plan[i]][1]}</b></p>`).join('')}</div>${wait('Waiting for the others')}`:`<p class="lead"><span data-until="${local.until}"></span> seconds, $${v.bank} in the bank</p><h2 class="q">How well do you know these?</h2><p class="soft">Use each bet once. Save the big ones for your best themes.</p><div class="full">${v.themes.map((t,i)=>`<p><b>${i+1}. ${esc(t)}</b></p><div class="four">${BETS.map((b,k)=>btn('plan',b[1],`data-k="${i*4+k}" class="alt ${v.plan[i]===k?'on':v.plan.includes(k)?'taken':''}"`)).join('')}</div>`).join('')}${btn('lock',v.plan.includes(null)?'Give every theme a bet':'Lock in my bets',v.plan.includes(null)?'disabled':'')}</div>`,
+      bet:()=>v.yes?`<h2>${v.half===2?'Answer’s in':'Bet’s in'}</h2><p>${esc(v.opts[v.pick])}</p>${wait('Waiting for the others')}`:`<p class="lead"><span data-until="${local.until}"></span> seconds, $${v.bank} in the bank</p><h2 class="q">${esc(v.q)}</h2><div class="full">${v.opts.map((o,k)=>btn('pick',esc(o),chosen(v.pick===k,`data-k="${k}"`))).join('')}${v.half===2?`<p class="soft">You bet ${v.bet===3?'everything':v.bet===2?'half':BETS[v.bet][1]} on ${esc(v.cat)}: $${v.bets[v.bet][1]}</p>${btn('lock',v.pick===null?'Pick an answer':'Lock it in',v.pick===null?'disabled':'')}`:`<p class="soft">${v.pick===null?'Pick an answer, then bet on it. You get each bet once.':'How sure are you? You get each bet once.'}</p><div class="four">${v.bets.map(([l,n,gone],k)=>btn('bet',`${l}<small>${gone?'Used':'$'+n}</small>`,`data-k="${k}" ${v.pick===null||gone?'disabled':''}`)).join('')}</div>`}</div>`,
       lock:()=>`<h2>${v.pick===null?'No bet this time':`$${v.risk} on ${esc(v.opts[v.pick])}`}</h2><p class="soft">Watch the TV</p>`,
-      show:()=>`<h2>${v.got>0?`You won $${v.got}`:v.got<0?`You lost $${-v.got}`:'No bet, no change'}</h2><p>The answer: <b>${esc(v.right)}</b></p>${v.bust?'<p class="soft">Wiped out! Here’s $10 to get back in it.</p>':`<p class="soft">$${v.bank} in the bank</p>`}${next(v.last?'See the winner':'Next question')}`,over},
+      show:()=>`<h2>${v.got>0?`You won $${v.got}`:v.got<0?`You lost $${-v.got}`:'No bet, no change'}</h2><p>The answer: <b>${esc(v.right)}</b></p>${v.bust?'<p class="soft">Wiped out! Here’s $10 to get back in it.</p>':`<p class="soft">$${v.bank} in the bank</p>`}${next(v.last?'See the winner':v.turn?'On to round 2':'Next question')}`,over},
     defuse:{
       ready:()=>`<h2>${v.boss?'You have the bomb':'You have the manual'}</h2><p class="soft">${v.boss?'Describe what you see. The others will tell you what to do. Don’t show them your phone.':`${esc(v.who)} will describe the bomb. Find the right page and talk them through it. Don’t show them your phone.`}</p>${btn('go','Start the clock')}`,
       run:()=>v.boss?`<div class="full label"><span>Serial <b>${v.facts.serial}</b></span><span>Batteries <b>${v.facts.bat}</b></span><span>Sticker <b>${v.facts.sticker}</b></span></div>${v.mods.map((m,i)=>`<section class="${m.done?'done':''}">${m.done?`<h3>${{wires:'Wires',symbols:'Symbols',button:'Button',words:'Word screen',switches:'Switches'}[m.t]} <small>Solved</small></h3>`:parts[m.t](m,i)}</section>`).join('')}`:v.man.map(m=>`<section class="page">${pages[m.t](m)}</section>`).join(''),
