@@ -94,8 +94,23 @@ const CLUES=[
 ['Famous Couples',['This football star fell for Taylor Swift','Travis Kelce|Kelce'],['Prince Harry married this actress in 2018','Meghan Markle|Megan Markle|Meghan'],['She has four kids with Kanye West','Kim Kardashian|Kim|Kim Kardashian West'],['She’s married to Ryan Reynolds','Blake Lively'],['She’s married to John Krasinski and starred with him in A Quiet Place','Emily Blunt']],
 ['Bestsellers Since 2000',['It’s Katniss Everdeen’s weapon of choice','Bow and arrow|Bow|Bow and arrows|Bow & arrow'],['He wrote The Da Vinci Code','Dan Brown|Brown'],['She wrote the Twilight books','Stephenie Meyer|Stephanie Meyer|Meyer|Stephanie Meyers'],['He’s the kid in Diary of a Wimpy Kid','Greg Heffley|Greg|Heffley|Gregory Heffley'],['She wrote Where the Crawdads Sing','Delia Owens|Owens']],
 ['Sports Since 2000',['This Jamaican sprinter is the fastest man ever timed','Usain Bolt|Bolt'],['She has won more world and Olympic medals than any other gymnast','Simone Biles|Biles'],['Steph Curry led this team to four championships','Golden State Warriors|Warriors|Golden State'],['The Atlanta Braves beat this team to win the 2021 World Series','Houston Astros|Astros|Houston'],['The Cubs ended their 108-year drought in 2016 by beating this city’s team','Cleveland|Cleveland Indians|Cleveland Guardians']],
-['Food Fads',['In 2019, people lined up for hours at Popeyes for this','Chicken sandwich|The chicken sandwich|Chicken sandwiches|Spicy chicken sandwich'],['A cronut is part croissant and part this','Doughnut|Donut'],['White Claw made this hard drink a hit','Hard seltzer|Seltzer|Spiked seltzer'],['Viral Dubai chocolate bars are filled with this green nut','Pistachio|Pistachios|Pistachio cream'],['The chewy balls in boba tea are made from this','Tapioca|Tapioca starch|Cassava']]
+['Food Fads',['In 2019, people lined up for hours at Popeyes for this','Chicken sandwich|The chicken sandwich|Chicken sandwiches|Spicy chicken sandwich'],['A cronut is part croissant and part this','Doughnut|Donut'],['White Claw made this bubbly drink a hit','Hard seltzer|Seltzer|Spiked seltzer'],['Viral Dubai chocolate bars are filled with this green nut','Pistachio|Pistachios|Pistachio cream'],['The chewy balls in boba tea are made from this','Tapioca|Tapioca starch|Cassava']],
+['More Rhyme Time',['A grizzly’s place to sit','Bear chair'],['A platter of salmon','Fish dish'],['A sorceress with a lot of money','Rich witch'],['A grumpy person in charge','Cross boss'],['What a gorilla superhero wears over its shoulders','Ape cape']],
+['Animal Rhyme Time',['A hog’s fake hair','Pig wig|Pig’s wig'],['Cash for a rabbit','Bunny money|Bunny’s money'],['A street for bumpy amphibians','Toad road'],['A taxi driven by a crustacean','Crab cab'],['A fluffy chocolate dessert for an animal with antlers','Moose mousse|Mousse moose']],
+['Before and After',['Woody and Buzz read picture books to kids at the library','Toy Story time'],['Peter Parker hangs out in a basement with a big TV and a recliner','Spider-Man cave|Spiderman cave|Spider Man cave'],['The home of the Whopper is run by a giant ape','Burger King Kong'],['T. rexes stomp around the second-priciest spot in Monopoly','Jurassic Park Place'],['The singer of Thriller splatters paint across huge canvases','Michael Jackson Pollock']],
+['Before and After Again',['Simba pulls a sword from a stone and starts a Round Table','The Lion King Arthur|Lion King Arthur'],['A classic lunchbox sandwich floats by and stings you','Peanut butter and jellyfish|Peanut butter and jelly fish|Peanut butter & jellyfish|PB and jellyfish'],['The Man in Black rings up your groceries','Johnny Cash register'],['A princess pricks her finger, then falls for a hairy prince with a rose','Sleeping Beauty and the Beast'],['The singer of Superstition flies an invisible jet','Stevie Wonder Woman']],
+['Scrambled Words',['Rearrange LISTEN to get this word for quiet','Silent'],['Rearrange ELBOW to get this word for underneath','Below'],['Rearrange TEACHER to get this person who copies your test','Cheater'],['Rearrange CINEMA to get this old-time freezer deliveryman','Iceman|Ice man'],['Rearrange DORMITORY to get these two words for a messy bedroom','Dirty room']],
+['Sounds the Same',['A grizzly with no clothes on','Bare bear|Bear bare'],['A stallion who’s losing his voice','Hoarse horse|Horse hoarse'],['Seven days of feeling feeble','Weak week|Week weak'],['The fur on a speedy rabbit','Hare hair|Hare’s hair|Hair hare'],['A lion’s most important head of hair','Main mane|Mane main']],
+['There’s an ANT in It',['He comes down your chimney','Santa|Santa Claus'],['Jack met one at the top of the beanstalk','Giant|A giant'],['This graceful African animal looks a lot like a deer','Antelope'],['It’s the coldest continent','Antarctica'],['It means completely unwilling to change your mind','Adamant']],
+['Three-Letter Words',['It’s frozen water','Ice'],['It’s a long stretch of history','Era'],['It’s a female sheep','Ewe'],['It’s a vase that can hold ashes','Urn'],['You do this “out” a living when you barely get by','Eke']],
+['Common Bonds',['Pianos, janitors and the state of Florida','Keys'],['Zippers, combs and sharks','Teeth'],['Needles, potatoes and hurricanes','Eyes|Eye'],['Books, cactuses and people','Spines|Spine'],['A line of mountains, a kitchen stove and the place where you practice golf shots','Range|Ranges']],
+['Finish the Saying',['When in Rome, do as these people do','Romans|The Romans'],['Before they hatch, don’t count these','Chickens|Your chickens'],['A rolling stone gathers none of this','Moss|No moss'],['Necessity is the mother of this','Invention'],['Hell hath no fury like a woman treated this way','Scorned']],
+['Crossword Clues',['Black and white cookie, 4 letters','Oreo'],['Hawaiian hello, 5 letters','Aloha'],['Jazz singer Fitzgerald, 4 letters','Ella'],['Opposite of WSW, 3 letters','ENE|East northeast'],['Fencing sword, 4 letters','Epee|Épée|Foil']],
+['Who Said It?',['“That’s one small step for man”','Neil Armstrong|Armstrong'],['“I came, I saw, I conquered”','Julius Caesar|Caesar'],['“Float like a butterfly, sting like a bee”','Muhammad Ali|Ali|Cassius Clay|Mohammed Ali'],['“Let them eat cake,” according to a story that probably isn’t true','Marie Antoinette'],['“I think, therefore I am”','René Descartes|Descartes|Rene Descartes']],
+['It Rhymes With Light',['Ben Franklin flew one in a storm','Kite'],['It’s what a mosquito does to you','Bite'],['It’s how tall you are','Height'],['It means to set on fire','Ignite'],['This kind of plant disease ruined Ireland’s potatoes','Blight']]
 ];
+/** A few wordplay categories need a word of explanation under the clue. */
+const HOWTO={'Rhyme Time':'Two words that rhyme','More Rhyme Time':'Two words that rhyme','Animal Rhyme Time':'Two words that rhyme','Before and After':'Two answers that share a word in the middle','Before and After Again':'Two answers that share a word in the middle','Sounds the Same':'Two words that sound alike','There’s an ANT in It':'The answer has “ant” in it','Common Bonds':'The word that fits all three','It Rhymes With Light':'One word that rhymes with “light”','Same Backward and Forward':'Spelled the same both ways'};
 const FINALS=[
 ['US States','It’s the only state you can type using just one row of a keyboard','Alaska'],
 ['US States','It’s the only state name with just one syllable','Maine'],
@@ -128,6 +143,14 @@ const FINALS=[
 ['Small Places','It’s the smallest country in the world','Vatican City|Vatican|The Vatican'],
 ['The World Cup','It’s the only country that has played in every men’s World Cup','Brazil']
 ];
+// Every board gets at least one pop culture category from 2000 on and one wordplay category
+const POP=['The 2000s','The 2010s','Reality Check','Sitcoms Since 2000','Streaming Now','Pop Stars','Marvel Movies','Movies Since 2000','Animated Hits','Game On','There’s an App for That','Famous Couples','Bestsellers Since 2000','Sports Since 2000','Food Fads'];
+const WORDY=['Rhyme Time','More Rhyme Time','Animal Rhyme Time','Before and After','Before and After Again','Scrambled Words','Sounds the Same','There’s an ANT in It','Three-Letter Words','Common Bonds','Finish the Saying','Crossword Clues','It Rhymes With Light','Same Backward and Forward','It Starts With Q','It Starts With Z'];
+function boardCats(){
+  let used=store.get('used-board-2')||[];const cats=[],all=CLUES.map((_,i)=>i),take=set=>{let left=set.filter(i=>!used.includes(i)&&!cats.includes(i));if(!left.length){used=used.filter(i=>!set.includes(i));left=set.filter(i=>!cats.includes(i))}const i=pick(left);cats.push(i);used.push(i)};
+  const named=n=>all.filter(i=>n.includes(CLUES[i][0])),pop=named(POP),wordy=named(WORDY),rest=all.filter(i=>!pop.includes(i)&&!wordy.includes(i));
+  take(pop);take(wordy);take(rest);take(rest);take(rest);store.set('used-board-2',used);return shuffle(cats);
+}
 const VALS=[100,200,300,400,500];
 function apart(a,b){let d=Array.from({length:b.length+1},(_,i)=>i);for(let i=1;i<=a.length;i++){const e=[i];for(let j=1;j<=b.length;j++)e[j]=Math.min(d[j]+1,e[j-1]+1,d[j-1]+(a[i-1]!==b[j-1]));d=e}return d[b.length]}
 /** Is this typed answer right? Forgives “what is”, small typos and missing “the”, but not a wrong number. */
@@ -141,7 +164,7 @@ GAMES.board={
   name:'Buzz Board',min:2,blurb:'Pick a clue and buzz in first',counts:'answer',
   begin(g){inn(g).forEach(p=>p.cash=0);g.pickr=pick(inn(g)).id;this.board(g,1)},
   board(g,r){
-    g.half=r;g.cats=[];while(g.cats.length<5){const i=deck('board-2',CLUES.length);if(!g.cats.includes(i))g.cats.push(i)}
+    g.half=r;g.cats=boardCats();
     g.gone=g.cats.map(()=>[0,0,0,0,0]);g.dbl=[];while(g.dbl.length<r){const k=`${rnd(5)}-${2+rnd(3)}`;if(!g.dbl.includes(k)&&!g.dbl.some(d=>d[0]===k[0]))g.dbl.push(k)}
     if(r===2){const low=inn(g).slice().sort((a,b)=>a.cash-b.cash)[0];g.pickr=low.id}this.choose(g)
   },
@@ -198,7 +221,7 @@ GAMES.board={
     const ph=g.phase,b=byId(g,g.pickr)||{},w=byId(g,g.who)||{},fin=['stake','final','freveal','fdone'].includes(ph),live=g.cur&&!fin;
     return {cash:p.cash,mine:ph==='board'&&p.id===g.pickr,me:p.id===g.who,who:ph==='board'?b.name:w.name,half:g.half,left:g.until-NOW(),yes:p.yes,
       cats:ph==='board'&&p.id===g.pickr?g.cats.map((c,i)=>[CLUES[c][0],g.gone[i]]):null,
-      cat:fin?FINALS[g.fin][0]:live?CLUES[g.cats[g.cur[0]]][0]:'',q:ph==='final'?FINALS[g.fin][1]:live&&ph!=='wager'?this.clue(g)[0]:'',amt:g.amt,
+      cat:fin?FINALS[g.fin][0]:live?CLUES[g.cats[g.cur[0]]][0]:'',how:live?HOWTO[CLUES[g.cats[g.cur[0]]][0]]||'':'',q:ph==='final'?FINALS[g.fin][1]:live&&ph!=='wager'?this.clue(g)[0]:'',amt:g.amt,
       out:live&&(g.out||[]).includes(p.id),wagers:ph==='stake'||ph==='wager'&&p.id===g.who?this.wagers(g,p):null,bet:p.bet,ans:p.ans,
       right:ph==='show'?this.clue(g)[1].split('|')[0]:ph==='fdone'?FINALS[g.fin][2].split('|')[0]:'',
       tries:['show','fdone'].includes(ph)?g.tries.map((t,k)=>({k,name:(byId(g,t.id)||{}).name||'',me:t.id===p.id,ans:t.ans,ok:t.ok,amt:t.amt})):[],
@@ -216,7 +239,7 @@ GAMES.board={
     if(ph==='final')return `<p class="msg soft">${esc(FINALS[g.fin][0])}</p><p class="big quest">${esc(FINALS[g.fin][1])}</p><p class="count" data-until="${g.until}"></p>`;
     if(ph==='freveal'||ph==='fdone')return `<p class="msg">${esc(FINALS[g.fin][1])}</p><p class="big reveal">${esc(FINALS[g.fin][2].split('|')[0])}</p>${this.said(g,ph==='fdone'?g.tries:g.tries.slice(0,g.step))}`;
     const c=this.clue(g),t=g.tries[g.tries.length-1];
-    return `<p class="msg soft">${esc(CLUES[g.cats[g.cur[0]]][0])} for ${bucks(g.amt)}</p><p class="big quest">${esc(c[0])}</p>${
+    return `<p class="msg soft">${esc(CLUES[g.cats[g.cur[0]]][0])} for ${bucks(g.amt)}${HOWTO[CLUES[g.cats[g.cur[0]]][0]]?`<br>${esc(HOWTO[CLUES[g.cats[g.cur[0]]][0]])}`:''}</p><p class="big quest">${esc(c[0])}</p>${
       ph==='show'?`<p class="big reveal">${esc(c[1].split('|')[0])}</p>${this.said(g,g.tries)}`:
       ph==='answer'?`<p class="msg"><b>${nm(g.who)}</b> is answering</p><p class="count" data-until="${g.until}"></p>`:
       ph==='buzz'?`${this.said(g,g.tries)}<p class="msg buzznow">Buzz in!</p>`:`<p class="msg soft">Get ready to buzz</p>`}`;
@@ -224,7 +247,7 @@ GAMES.board={
   said:(g,tries)=>tries.length?`<div class="names mid said">${tries.map(t=>`<span class="${t.ok?'ok':'no'}">${esc((byId(g,t.id)||{}).name||'')}: ${t.ans?esc(t.ans):'no answer'} <b>${t.ok?'+':'−'}$${t.amt.toLocaleString('en-US')}</b></span>`).join('')}</div>`:''
 };
 function quizPhone(v,local,{btn,wait,next,over}){
-  const top=v.q?`<p class="soft">${esc(v.cat)}${v.amt&&v.phase!=='final'?` for ${bucks(v.amt)}`:''}</p><h2 class="q">${esc(v.q)}</h2>`:'',
+  const top=v.q?`<p class="soft">${esc(v.cat)}${v.amt&&v.phase!=='final'?` for ${bucks(v.amt)}`:''}${v.how?`<br>${esc(v.how)}`:''}</p><h2 class="q">${esc(v.q)}</h2>`:'',
     type=`<div class="full"><input type="text" id="answer" aria-label="Your answer" placeholder="Your answer" maxlength="40" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">${btn('answer','That’s my answer','data-send')}</div>`,
     bets=()=>`<div class="full">${v.wagers.map((w,k)=>btn('wager',w?bucks(w):'Bet nothing',`data-k="${k}" class="${w?'':'alt'}"`)).join('')}</div>`,
     said=()=>v.tries.map(t=>`<div class="vote"><p>${t.me?'You':esc(t.name)}: <b>${t.ans?esc(t.ans):'no answer'}</b> ${t.ok?'+':'−'}$${t.amt.toLocaleString('en-US')}</p>${!t.ok&&t.ans&&!t.me?btn('count','That should count',`class="alt" data-k="${t.k}"`):''}</div>`).join('');
